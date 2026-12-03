@@ -107,4 +107,49 @@ describe("raid roster desired state", () => {
       ]),
     );
   });
+
+  it("gives Officers read-only visibility into every team channel", async () => {
+    const file = await readFile(
+      path.resolve("config/test-desired-state.yaml"),
+      "utf8",
+    );
+    const desired = desiredStateSchema.parse(parse(file));
+    const teamProfileKeys = [
+      "zors-40-private",
+      "tenshock-40-private",
+      "herc-40-private",
+      "zors-20-private",
+      "josh-20-private",
+      "tenshock-20-private",
+      "qzark-20-private",
+      "herc-20-private",
+    ];
+    const teamSection = desired.permissionProfiles.find(
+      ({ key }) => key === "team-section-private",
+    );
+
+    expect(
+      teamSection?.overwrites.find(
+        ({ roleKey }) => roleKey === "raid-coordinator",
+      ),
+    ).toEqual({
+      roleKey: "raid-coordinator",
+      allow: ["ViewChannel"],
+      deny: [],
+    });
+    for (const profileKey of teamProfileKeys) {
+      const profile = desired.permissionProfiles.find(
+        ({ key }) => key === profileKey,
+      );
+      expect(
+        profile?.overwrites.find(
+          ({ roleKey }) => roleKey === "raid-coordinator",
+        ),
+      ).toEqual({
+        roleKey: "raid-coordinator",
+        allow: ["ViewChannel", "ReadMessageHistory"],
+        deny: [],
+      });
+    }
+  });
 });

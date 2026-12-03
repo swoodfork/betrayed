@@ -415,6 +415,9 @@ permissionProfiles:
       - roleKey: officer
         allow: [ViewChannel]
         deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel]
+        deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
@@ -435,6 +438,9 @@ permissionProfiles:
         deny: []
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
         deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
@@ -457,6 +463,9 @@ permissionProfiles:
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
@@ -477,6 +486,9 @@ permissionProfiles:
         deny: []
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
         deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
@@ -499,6 +511,9 @@ permissionProfiles:
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
@@ -519,6 +534,9 @@ permissionProfiles:
         deny: []
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
         deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
@@ -541,6 +559,9 @@ permissionProfiles:
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
@@ -562,6 +583,9 @@ permissionProfiles:
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
@@ -582,6 +606,9 @@ permissionProfiles:
         deny: []
       - roleKey: officer
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
         deny: []
       - roleKey: zors-bot
         allow: [ViewChannel]
