@@ -12,7 +12,7 @@ describe("voice sound commands", () => {
   const officerRoleId = "123456789012345678";
   const coordinatorRoleId = "223456789012345678";
 
-  it("allows the owner, administrators, Officers, and Raid Coordinators", () => {
+  it("allows the owner, administrators, Marshals, and Officers", () => {
     expect(
       hasSoundPlaybackAccess(
         true,

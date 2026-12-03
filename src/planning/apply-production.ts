@@ -83,6 +83,7 @@ async function liveInventory(
       position: role.position,
       memberCount: sourceMemberCounts.get(role.id) ?? 0,
       managed: role.managed,
+      mentionable: role.mentionable,
       color: `#${role.colors.primaryColor
         .toString(16)
         .padStart(6, "0")
@@ -141,6 +142,7 @@ async function applyAction(
       const role = await guild.roles.create({
         name: action.name,
         permissions: permissionFlags(action.permissions),
+        mentionable: action.mentionable,
         ...(action.color === null
           ? {}
           : {
@@ -192,6 +194,18 @@ async function applyAction(
       await role.setColors(
         { primaryColor: Number.parseInt(action.color.slice(1), 16) },
         "Approved Betrayed production role color",
+      );
+      roleIds.set(action.roleKey, role.id);
+      return { action, status: "applied", resourceId: role.id };
+    }
+    case "update-role-mentionable": {
+      const role = await guild.roles.fetch(action.roleId);
+      if (!role || role.managed || !role.editable) {
+        throw new Error(`Role ${action.roleId} is missing or not editable.`);
+      }
+      await role.setMentionable(
+        action.mentionable,
+        "Approved Betrayed production role mentionability",
       );
       roleIds.set(action.roleKey, role.id);
       return { action, status: "applied", resourceId: role.id };

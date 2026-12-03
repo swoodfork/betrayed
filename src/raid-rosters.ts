@@ -1151,7 +1151,7 @@ export class RaidRosterService {
       return;
     }
     throw new Error(
-      "Only the owner, Administrators, Officers, and Raid Coordinators can manage rosters.",
+      "Only the owner, Administrators, Marshals, and Officers can manage rosters.",
     );
   }
 
@@ -1173,7 +1173,7 @@ export class RaidRosterService {
       return;
     }
     throw new Error(
-      "Only the owner, Administrators, and Officers can create, edit, or delete rosters.",
+      "Only the owner, Administrators, and Marshals can create, edit, or delete rosters.",
     );
   }
 
@@ -1520,8 +1520,8 @@ export class RaidRosterService {
               await prompt.edit({
                 content:
                   response.status === "tentative"
-                    ? "🟡 Your Attendance is Tentative. Raid Coordinators received your explanation.\n\nWhen your plans are final, press one of the buttons below."
-                    : "🔴 You are marked Not Attending. Raid Coordinators received your reason.\n\nIf your plans change and you can attend, press the button below to alert the officer core.",
+                    ? "🟡 Your Attendance is Tentative. Officers received your explanation.\n\nWhen your plans are final, press one of the buttons below."
+                    : "🔴 You are marked Not Attending. Officers received your reason.\n\nIf your plans change and you can attend, press the button below to alert the officer core.",
                 embeds: [],
                 components: [
                   buildAttendanceFollowupControls(
@@ -2615,14 +2615,14 @@ export class RaidRosterService {
       await interaction.reply({
         content: [
           "**Zors roster commands**",
-          "`/zors-roster create` — Officer-only roster creation from the Roster Control post.",
-          "`/zors-roster edit` — Officer-only roster name, format, role, or channel editing.",
+          "`/zors-roster create` — Marshal-only roster creation from the Roster Control post.",
+          "`/zors-roster edit` — Marshal-only roster name, format, role, or channel editing.",
           "`/zors-roster show` — Show the current roster state.",
           "`/zors-roster finalize` — Publish the working Draft.",
           "`/zors-roster revert` — Restore the last finalized snapshot.",
           "`/zors-roster archive` — Archive a finalized roster.",
           "`/zors-roster copy-groups` — Copy selected groups from another active roster into this roster's Draft.",
-          "`/zors-roster delete` — Officer-only permanent deletion after an immutable archive.",
+          "`/zors-roster delete` — Marshal-only permanent deletion after an immutable archive.",
           "Use the buttons on a roster post to add, move, swap, change, or remove members.",
         ].join("\n"),
         flags: MessageFlags.Ephemeral,
@@ -4307,13 +4307,13 @@ export class RaidRosterService {
                       .setCustomId(
                         `${customIdPrefix}:roster-dispute:${roster.rosterId}:${revision}:${change.memberId}`,
                       )
-                      .setLabel("Dispute this with Raid Coordinators")
+                      .setLabel("Dispute this with Officers")
                       .setStyle(ButtonStyle.Danger),
                   ),
                 ]
               : [],
           },
-          canDispute ? ["Dispute this with Raid Coordinators"] : [],
+          canDispute ? ["Dispute this with Officers"] : [],
         );
         if (canDispute) {
           roster.assignmentControlMessages = [
@@ -4766,12 +4766,12 @@ export class RaidRosterService {
         unresolved && !isCurrentPrompt
           ? "This older attendance message is no longer active. Use your latest attendance message if you need to update your response."
           : existing?.status === "confirmed"
-          ? "✅ Your Attendance is Confirmed. Contact a Raid Coordinator if it needs to change."
+          ? "✅ Your Attendance is Confirmed. Contact an Officer if it needs to change."
           : existing?.status === "tentative"
             ? "🟡 Your Attendance is Tentative. Use the choices below when your plans are final."
             : unresolved
               ? "🔴 You are marked Not Attending. If your plans change, use the choice below."
-              : "🔴 You are marked Not Attending. Contact a Raid Coordinator if your final response needs to change.",
+              : "🔴 You are marked Not Attending. Contact an Officer if your final response needs to change.",
       embeds: [],
       components: unresolved && isCurrentPrompt
         ? [
@@ -4900,8 +4900,8 @@ export class RaidRosterService {
       await interaction.update({
         content:
           response === "tentative"
-            ? "🟡 Your Attendance is Tentative. Raid Coordinators received your explanation.\n\nWhen your plans are final, reopen this direct message and press one of the buttons below."
-            : "🔴 You are marked Not Attending. Raid Coordinators received your reason.\n\nIf your plans change and you can attend, press the button below to alert the officer core.",
+            ? "🟡 Your Attendance is Tentative. Officers received your explanation.\n\nWhen your plans are final, reopen this direct message and press one of the buttons below."
+            : "🔴 You are marked Not Attending. Officers received your reason.\n\nIf your plans change and you can attend, press the button below to alert the officer core.",
         embeds: [],
         components: [
           buildAttendanceFollowupControls(signup, memberId, response),
@@ -5131,7 +5131,7 @@ export class RaidRosterService {
     if (existing) {
       await interaction.update({
         content:
-          "✅ Your roster dispute was already sent to Raid Coordinators.",
+          "✅ Your roster dispute was already sent to Officers.",
         components: [],
       });
       return;
@@ -5190,7 +5190,7 @@ export class RaidRosterService {
       if (existing) {
         await interaction.update({
           content:
-            "✅ Your roster dispute was already sent to Raid Coordinators.",
+            "✅ Your roster dispute was already sent to Officers.",
           components: [],
         });
         return;
@@ -5253,7 +5253,7 @@ export class RaidRosterService {
       }
       await interaction.update({
         content:
-          "✅ Your message was sent to Raid Coordinators. They can follow up with you directly.",
+          "✅ Your message was sent to Officers. They can follow up with you directly.",
         components: [],
       });
     } finally {
@@ -5364,7 +5364,7 @@ export class RaidRosterService {
     });
     await interaction.reply({
       content:
-        "✅ Your assignment was acknowledged and the issue was sent to Raid Coordinators. The finalized roster was not rolled back.",
+        "✅ Your assignment was acknowledged and the issue was sent to Officers. The finalized roster was not rolled back.",
     });
   }
 
@@ -5488,7 +5488,7 @@ export class RaidRosterService {
     if (assignment || request?.status === "draft-accepted") {
       const withdrawalPrompt = {
         content:
-          "You already have a Group or Bench spot. Are you trying to withdraw from this raid? Zors will keep your roster spot in place and ask you to explain the withdrawal to the Raid Coordinators.",
+          "You already have a Group or Bench spot. Are you trying to withdraw from this raid? Zors will keep your roster spot in place and ask you to explain the withdrawal to the Officers.",
         components: [
           new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder()

@@ -33,6 +33,7 @@ const roleSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .nullable()
     .default(null),
+  mentionable: z.boolean().optional(),
   permissions: z.array(supportedPermissionSchema),
 });
 
@@ -191,6 +192,7 @@ export const inventorySchema = z.object({
         name: z.string(),
         position: z.number(),
         managed: z.boolean(),
+        mentionable: z.boolean().default(false),
         color: z.number().int().nonnegative().default(0),
         permissions: z.array(z.string()),
       }),

@@ -67,7 +67,7 @@ export function buildDirectWelcome(
     "",
     "We're glad you're here.",
     "",
-    "If you have any questions regarding Betrayed as a whole, please message **@Zors** or any of the **@Officers** online in Discord and one will happily assist you.",
+    "If you have any questions regarding Betrayed as a whole, please message **@Zors** or any of the **@Marshals** online in Discord and one will happily assist you.",
   ];
   if (actions.raidApplication) {
     message.push(

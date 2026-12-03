@@ -52,7 +52,7 @@ describe("welcome messages", () => {
     expect(message).toContain("Move Me to PUG Voice");
     expect(message).toContain("Explore Forever Discussion");
     expect(message).not.toContain("https://discord.com/users/");
-    expect(message).toContain("@Officers");
+    expect(message).toContain("@Marshals");
     expect(message).not.toContain("Take a look through");
     expect(message).not.toContain("dedicated RuneScape areas");
     expect(message).not.toMatch(/NSFW|optional channel access/i);

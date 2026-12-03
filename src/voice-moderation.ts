@@ -178,7 +178,7 @@ async function executeSoundboardChannelCommand(
     guild.roles.everyone,
     { UseSoundboard: muted ? false : null },
     {
-      reason: `Soundboard channel control requested by ${interaction.user.id}${callerIsAdministrator ? " (Administrator)" : " (Officer)"}`,
+      reason: `Soundboard channel control requested by ${interaction.user.id}${callerIsAdministrator ? " (Administrator)" : " (Marshal)"}`,
     },
   );
   await interaction.editReply(
@@ -370,7 +370,7 @@ async function executeVoiceModerationUnlocked(
   ) {
     await interaction.reply({
       content:
-        "Only Discord administrators and members with the Officer role can use staff voice commands.",
+        "Only Discord administrators and members with the Marshal role can use staff voice commands.",
       flags: MessageFlags.Ephemeral,
     });
     return;

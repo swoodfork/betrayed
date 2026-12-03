@@ -101,7 +101,7 @@ async function authorizeSoundCommand(
     )
   ) {
     throw new Error(
-      "Only the owner, Administrators, Officers, and Raid Coordinators can play Zors sounds.",
+      "Only the owner, Administrators, Marshals, and Officers can play Zors sounds.",
     );
   }
 }

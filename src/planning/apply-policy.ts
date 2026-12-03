@@ -12,6 +12,7 @@ const planActionSchema = z.discriminatedUnion("action", [
     permissions: z.array(z.string()),
     hierarchyRank: z.number().int().nonnegative().nullable(),
     color: z.string().nullable(),
+    mentionable: z.boolean(),
   }),
   z.object({
     action: z.literal("rename-role"),
@@ -31,6 +32,12 @@ const planActionSchema = z.discriminatedUnion("action", [
     roleKey: z.string(),
     roleId: z.string(),
     color: z.string(),
+  }),
+  z.object({
+    action: z.literal("update-role-mentionable"),
+    roleKey: z.string(),
+    roleId: z.string(),
+    mentionable: z.boolean(),
   }),
   z.object({
     action: z.literal("reorder-roles"),
@@ -187,6 +194,7 @@ export function authorizeTestApply(
         action.action !== "rename-role" &&
         action.action !== "update-role-permissions" &&
         action.action !== "update-role-color" &&
+        action.action !== "update-role-mentionable" &&
         action.action !== "reorder-roles" &&
         action.action !== "review-missing-role-binding" &&
         action.action !== "rename-category" &&

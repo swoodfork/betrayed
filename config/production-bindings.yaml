@@ -7,8 +7,8 @@ guild:
 
 inventory:
   file: VERIFIED_PRODUCTION_INVENTORY.json
-  generatedAt: "2026-11-02T00:28:30.521Z"
-  sha256: "473325573fc6f213f4a8e71d49384867e90be2a274cd49170d7f5a5cc1b2f230"
+  generatedAt: "2026-11-25T00:04:38.711Z"
+  sha256: "15b9aca9fdbe4409a2f6dc45c3b4a03089ddcc47b9e2de6d7d1acb8dc91306eb"
 
 roleBindings:
   guild-master: "705314740330561587"

@@ -33,6 +33,7 @@ async function main(): Promise<void> {
           name: role.name,
           position: role.position,
           managed: role.managed,
+          mentionable: role.mentionable,
           color: role.colors.primaryColor,
           permissions: role.permissions.toArray().sort(),
         }))

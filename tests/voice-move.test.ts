@@ -21,7 +21,7 @@ describe("voice move commands", () => {
     ).toThrow(/only Discord member mentions/);
   });
 
-  it("allows administrators and Officers only", () => {
+  it("allows administrators and Marshals only", () => {
     const officerRoleId = "323456789012345678";
 
     expect(hasVoiceMoveAccess(true, [], officerRoleId)).toBe(true);
@@ -37,7 +37,7 @@ describe("voice move commands", () => {
     ).toBe(false);
   });
 
-  it("protects the owner, Administrators, and Officers", () => {
+  it("protects the owner, Administrators, and Marshals", () => {
     const officerRoleId = "323456789012345678";
 
     expect(

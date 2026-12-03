@@ -53,6 +53,7 @@ async function livePlannerInventory(guild: Guild) {
       name: role.name,
       position: role.position,
       managed: role.managed,
+      mentionable: role.mentionable,
       color: role.colors.primaryColor,
       permissions: role.permissions.toArray().sort(),
     })),
@@ -91,6 +92,7 @@ async function applyAction(
       const role = await guild.roles.create({
         name: action.name,
         permissions: permissionBits(permissions),
+        mentionable: action.mentionable,
         ...(action.color === null
           ? {}
           : {
@@ -137,6 +139,18 @@ async function applyAction(
       }
       await role.setColors(
         { primaryColor: Number.parseInt(action.color.slice(1), 16) },
+        "Approved Betrayed Test desired-state plan",
+      );
+      roleIds.set(action.roleKey, role.id);
+      return { action, status: "applied", resourceId: role.id };
+    }
+    case "update-role-mentionable": {
+      const role = await guild.roles.fetch(action.roleId);
+      if (!role || role.managed) {
+        throw new Error(`Role ${action.roleId} is missing or managed.`);
+      }
+      await role.setMentionable(
+        action.mentionable,
         "Approved Betrayed Test desired-state plan",
       );
       roleIds.set(action.roleKey, role.id);
@@ -455,6 +469,7 @@ async function main(): Promise<void> {
           action.action === "rename-role" ||
           action.action === "update-role-permissions" ||
           action.action === "update-role-color" ||
+          action.action === "update-role-mentionable" ||
           action.action === "reorder-roles",
       ) &&
       !botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)

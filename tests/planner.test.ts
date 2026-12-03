@@ -447,6 +447,7 @@ describe("createDryRunPlan", () => {
       permissions: ["Administrator"],
       hierarchyRank: 0,
       color: null,
+      mentionable: false,
     });
     expect(plan.actions).toContainEqual({
       action: "create-role",
@@ -455,6 +456,7 @@ describe("createDryRunPlan", () => {
       permissions: ["ManageMessages"],
       hierarchyRank: 1,
       color: null,
+      mentionable: false,
     });
     expect(plan.actions).toContainEqual(
       expect.objectContaining({
@@ -610,5 +612,221 @@ describe("createDryRunPlan", () => {
     expect(plan.actions).not.toContainEqual(
       expect.objectContaining({ action: "create-role", roleKey: "nsfw" }),
     );
+  });
+
+  it("makes a team role mentionable", () => {
+    const roleDesired = desiredStateSchema.parse({
+      ...desired,
+      roles: [
+        {
+          key: "zors-20-team",
+          name: "Zors 20 Team",
+          createIfMissing: true,
+          hierarchyRank: 0,
+          mentionable: true,
+          permissions: [],
+        },
+      ],
+    });
+    const plan = createDryRunPlan(
+      roleDesired,
+      {
+        guild: { id: boundaries.testGuildId, name: "Betrayed Test" },
+        roles: [
+          {
+            id: "323456789012345678",
+            name: "Zors 20 Team",
+            position: 1,
+            managed: false,
+            mentionable: false,
+            color: 0,
+            permissions: [],
+          },
+        ],
+        channels: [],
+      },
+      boundaries,
+    );
+
+    expect(plan.actions).toContainEqual({
+      action: "update-role-mentionable",
+      roleKey: "zors-20-team",
+      roleId: "323456789012345678",
+      mentionable: true,
+    });
+  });
+
+  it("renames Officer and Raid Coordinator without reusing a role", () => {
+    const roleDesired = desiredStateSchema.parse({
+      ...desired,
+      roles: [
+        {
+          key: "officer",
+          name: "Marshal",
+          aliases: ["General", "Officer", "Officers"],
+          createIfMissing: true,
+          hierarchyRank: 0,
+          permissions: [],
+        },
+        {
+          key: "raid-coordinator",
+          name: "Officer",
+          aliases: ["Raid Coordinator", "Raid Coordinators"],
+          createIfMissing: true,
+          hierarchyRank: 1,
+          permissions: [],
+        },
+      ],
+    });
+    const plan = createDryRunPlan(
+      roleDesired,
+      {
+        guild: { id: boundaries.testGuildId, name: "Betrayed Test" },
+        roles: [
+          {
+            id: "323456789012345678",
+            name: "Officer",
+            position: 2,
+            managed: false,
+            mentionable: false,
+            color: 0,
+            permissions: [],
+          },
+          {
+            id: "423456789012345678",
+            name: "Raid Coordinator",
+            position: 1,
+            managed: false,
+            mentionable: false,
+            color: 0,
+            permissions: [],
+          },
+        ],
+        channels: [],
+      },
+      boundaries,
+    );
+
+    expect(plan.actions).toContainEqual({
+      action: "rename-role",
+      roleKey: "officer",
+      roleId: "323456789012345678",
+      from: "Officer",
+      to: "Marshal",
+    });
+    expect(plan.actions).toContainEqual({
+      action: "rename-role",
+      roleKey: "raid-coordinator",
+      roleId: "423456789012345678",
+      from: "Raid Coordinator",
+      to: "Officer",
+    });
+  });
+
+  it("renames Marshal and Officer sections without reusing resources", () => {
+    const sectionDesired = desiredStateSchema.parse({
+      ...desired,
+      categories: [
+        {
+          key: "staff",
+          name: "Marshal",
+          aliases: ["Officer"],
+          permissionProfile: "member-chat",
+          channels: [
+            {
+              key: "marshal-chat",
+              name: "marshal-affairs",
+              aliases: ["officer-affairs"],
+              type: "text",
+              permissionProfile: "member-chat",
+              preserveHistory: true,
+            },
+          ],
+        },
+        {
+          key: "raid-coordinator",
+          name: "Officer",
+          aliases: ["Raid Coordinator"],
+          permissionProfile: "member-chat",
+          channels: [
+            {
+              key: "officer-chat",
+              name: "officer-affairs",
+              aliases: ["coordinator-affairs"],
+              type: "text",
+              permissionProfile: "member-chat",
+              preserveHistory: true,
+            },
+          ],
+        },
+      ],
+    });
+    const plan = createDryRunPlan(
+      sectionDesired,
+      {
+        guild: { id: boundaries.testGuildId, name: "Betrayed Test" },
+        roles: [],
+        channels: [
+          {
+            id: "323456789012345678",
+            name: "Officer",
+            type: "GuildCategory",
+            parentId: null,
+            position: 0,
+          },
+          {
+            id: "423456789012345678",
+            name: "officer-affairs",
+            type: "GuildText",
+            parentId: "323456789012345678",
+            position: 0,
+          },
+          {
+            id: "523456789012345678",
+            name: "Raid Coordinator",
+            type: "GuildCategory",
+            parentId: null,
+            position: 1,
+          },
+          {
+            id: "623456789012345678",
+            name: "coordinator-affairs",
+            type: "GuildText",
+            parentId: "523456789012345678",
+            position: 0,
+          },
+        ],
+      },
+      boundaries,
+    );
+
+    expect(plan.actions).toContainEqual({
+      action: "rename-category",
+      categoryKey: "staff",
+      categoryId: "323456789012345678",
+      from: "Officer",
+      to: "Marshal",
+    });
+    expect(plan.actions).toContainEqual({
+      action: "rename-category",
+      categoryKey: "raid-coordinator",
+      categoryId: "523456789012345678",
+      from: "Raid Coordinator",
+      to: "Officer",
+    });
+    expect(plan.actions).toContainEqual({
+      action: "rename-channel",
+      channelKey: "marshal-chat",
+      channelId: "423456789012345678",
+      from: "officer-affairs",
+      to: "marshal-affairs",
+    });
+    expect(plan.actions).toContainEqual({
+      action: "rename-channel",
+      channelKey: "officer-chat",
+      channelId: "623456789012345678",
+      from: "coordinator-affairs",
+      to: "officer-affairs",
+    });
   });
 });

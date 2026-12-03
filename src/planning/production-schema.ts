@@ -59,6 +59,7 @@ export const productionInventorySchema = z.object({
       position: z.number(),
       memberCount: z.number().int().nonnegative().default(0),
       managed: z.boolean(),
+      mentionable: z.boolean().default(false),
       color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
       permissions: z.array(z.string()),
     }),

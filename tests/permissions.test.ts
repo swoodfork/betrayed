@@ -13,6 +13,7 @@ describe("staff voice and role permissions", () => {
       "MoveMembers",
       "MuteMembers",
       "DeafenMembers",
+      "PinMessages",
     ] as const;
 
     expect(supportedPermissionSchema.array().parse(permissions)).toEqual(
@@ -23,6 +24,7 @@ describe("staff voice and role permissions", () => {
       PermissionsBitField.Flags.MoveMembers,
       PermissionsBitField.Flags.MuteMembers,
       PermissionsBitField.Flags.DeafenMembers,
+      PermissionsBitField.Flags.PinMessages,
     ]);
   });
 });

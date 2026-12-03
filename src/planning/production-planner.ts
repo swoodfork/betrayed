@@ -161,6 +161,7 @@ function plannerInventory(
       name: role.name,
       position: role.position,
       managed: role.managed,
+      mentionable: role.mentionable,
       color: Number.parseInt(role.color.slice(1), 16),
       permissions: [...role.permissions].sort(),
     })),
@@ -335,6 +336,11 @@ export function createProductionPlan(
     {
       testGuildId: bindings.guild.id,
       productionGuildId: "00000000000000000",
+    },
+    {
+      roles: bindings.roleBindings,
+      categories: bindings.categoryBindings,
+      channels: bindings.channelBindings,
     },
   );
   const channelsById = new Map(
@@ -553,7 +559,7 @@ export function createProductionPlan(
     manualPrerequisites: [
       ...(!bindings.rolePresentation.preserveOrder
         ? [
-            "Move Zors Bot above Raid Coordinator, Council, Members, Socials & Friends, Runescaper, and all new team roles before apply.",
+            "Move Zors Bot above Officer, Council, Members, Socials & Friends, Runescaper, and all new team roles before apply.",
           ]
         : []),
       "Re-export production inventory immediately before apply and require an identical regenerated plan hash.",

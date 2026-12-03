@@ -69,6 +69,7 @@ async function liveInventory(
       position: role.position,
       memberCount: sourceMemberCounts.get(role.id) ?? 0,
       managed: role.managed,
+      mentionable: role.mentionable,
       color: `#${role.colors.primaryColor
         .toString(16)
         .padStart(6, "0")

@@ -120,7 +120,7 @@ attached. A role change adds the new role to finalized members and preserves
 the old role. Existing archives are never rewritten.
 
 Create, Edit, and Delete are restricted to the owner, Administrators, and
-Officers. Raid Coordinators retain Add, Move, Swap, Change Class / Spec, Remove,
+Marshals. Officers retain Add, Move, Swap, Change Class / Spec, Remove,
 Finalize, Revert, and Archive. Delete requires confirmation, refuses while a
 non-cleared signup sheet is attached, writes an immutable final roster snapshot
 to `🗃️roster-archives`, permanently deletes the presentation/storage posts,
@@ -343,7 +343,7 @@ The roster editor has two entry paths:
 ### 4. Publish the roster
 
 Each saved 20-player or 40-player roster has one post in the private
-`📋raid-rosters` Forum beneath `🔐coordinator-affairs`. Coordinators move
+`📋raid-rosters` Forum beneath `🔐officer-affairs`. Officers move
 between Forum posts to view and operate different raid teams. Recommended
 Forum tags are `20-player`, `40-player`, `Active`, and `Archived`.
 
@@ -351,7 +351,7 @@ The roster starter display is edited in place after every saved mutation and
 startup reconstruction. A separate roster bump command is intentionally
 omitted because the persistent Forum post already provides direct navigation
 and contextual controls. The roster's durable source of truth remains the
-Officer-only control record, so editing or archiving the coordinator
+Marshal-only control record, so editing or archiving the coordinator
 presentation cannot destroy it.
 
 ### 5. Create a dated raid
@@ -369,7 +369,7 @@ Use a second command group:
 /zors-signup close
 ```
 
-`/zors-signup create` is limited to Raid Coordinator, Officer, Administrator, and
+`/zors-signup create` is limited to Officer, Marshal, Administrator, and
 the configured server owner. It starts an ephemeral wizard:
 
 Signup administration resolves context from either the roster's Forum post or
@@ -470,7 +470,7 @@ The DM title states whether the member has a finalized raid or bench spot on
 the named team. Team names render as plain text because guild role mentions do
 not resolve in private DMs.
 
-Finalized assignment-change DMs offer **Dispute this with Raid Coordinators**
+Finalized assignment-change DMs offer **Dispute this with Officers**
 when a member is removed from the roster or moved from a Group to Bench. The
 single-use modal forwards the member's explanation and the Before/After roster
 context to Raider Responses without rolling back the finalized roster.
@@ -487,9 +487,9 @@ pending requests plus `and N more` when necessary. Authorized staff can use a
 Accepted applicants disappear from Pending Approval and appear in their
 assigned group or Bench. Rejected applicants disappear from Pending Approval.
 The durable request history remains in its read-only `📨signup-requests` post
-and the canonical Officer-only control record.
+and the canonical Marshal-only control record.
 
-An authorized coordinator or Officer can run `/zors-signup publish` in another
+An authorized Officer or Marshal can run `/zors-signup publish` in another
 channel to manifest a synchronized copy:
 
 1. Zors shows a paginated ephemeral list of active signups.
@@ -608,13 +608,13 @@ re-read before applying a response.
 Create three private Forum channels with increasingly separated purposes:
 
 ```text
-🔒 Officer 🔒
-  🗝️officer-affairs
+🔒 Marshal 🔒
+  🗝️marshal-affairs
   📜zors-command-log
   🗄️zors-raid-control
 
-🔒 Raid Coordinator 🔒
-  🔐coordinator-affairs
+🔒 Officer 🔒
+  🔐officer-affairs
   📋raid-rosters
   🗃️roster-archives
   📨raider-responses
@@ -623,24 +623,24 @@ Create three private Forum channels with increasingly separated purposes:
 ```
 
 `🗄️zors-raid-control` sits directly beneath `📜zors-command-log` and contains
-the machine-readable durable state. It uses the Officer section permissions and
-is visible only to the Guild Master/owner, Discord Admin, Officer, and Zors Bot.
-Officers receive read-only access; only the owner and Zors Bot are intentionally
-allowed to create, edit, reply, react, delete, or manage its posts. Raid
-Coordinators cannot view this lower-level storage Forum.
+the machine-readable durable state. It uses the Marshal section permissions and
+is visible only to the Guild Master/owner, Discord Admin, Marshal, and Zors Bot.
+Marshals receive read-only access; only the owner and Zors Bot are intentionally
+allowed to create, edit, reply, react, delete, or manage its posts. Officers
+cannot view this lower-level storage Forum.
 
 `📨raider-responses` sits directly beneath `🗃️roster-archives` as a
 bot-managed, read-only feed for attendance responses, withdrawal explanations,
 assignment issues, and roster disputes. `📋raid-rosters` remains directly
-beneath `🔐coordinator-affairs`. It uses the
-Raid Coordinator section permissions and contains one presentation post per saved
+beneath `🔐officer-affairs`. It uses the
+Officer section permissions and contains one presentation post per saved
 20-player or 40-player roster plus one permanent Roster Control post. Roster
 commands and components validate that their channel's parent is this configured
 Forum before opening any builder.
 
 `📨signup-requests` sits directly beneath `📋raid-rosters`. It uses the same
 read-only coordinator-facing permissions and contains one Forum post per player
-request. Coordinators and Officers can read incoming requests and use Zors
+request. Officers and Marshals can read incoming requests and use Zors
 controls, but cannot manually create, edit, reply to, react to, delete, or
 manage posts.
 
@@ -656,24 +656,24 @@ For `🗄️zors-raid-control`, `📋raid-rosters`, `🗃️roster-archives`, an
   Threads, Read Message History, Manage Messages, and Manage Threads.
 - The server owner can always manage the Forums because Discord owners bypass
   channel restrictions.
-- Officers can view `🗄️zors-raid-control`, but direct posting, replying,
+- Marshals can view `🗄️zors-raid-control`, but direct posting, replying,
   reacting, deleting, thread creation, and channel/thread management are denied.
-- Raid Coordinators cannot view `🗄️zors-raid-control`.
-- Officers and Raid Coordinators can view `📋raid-rosters` and
+- Officers cannot view `🗄️zors-raid-control`.
+- Marshals and Officers can view `📋raid-rosters` and
   `📨signup-requests`, but all direct mutation permissions are denied.
 - Use Application Commands remains allowed in the coordinator-facing Forums so
   authorized users can invoke Zors. Message buttons and selects remain the
   preferred control surface.
 
 Denying Discord's Forum **Create Posts** capability removes the normal
-**Create Post** option for Officers and Raid Coordinators. Zors creates every
+**Create Post** option for Marshals and Officers. Zors creates every
 post through the API after validating an authorized interaction.
 
 Discord's Administrator permission bypasses channel overwrites. The accepted
 policy is therefore:
 
 - The owner and Zors Bot are the intended direct writers.
-- Officers and Raid Coordinators are technically read-only and mutate data only
+- Marshals and Officers are technically read-only and mutate data only
   through audited Zors interactions.
 - Any member who retains Administrator can still modify these Forums directly;
   Discord does not provide a channel-level way to prevent that bypass.
@@ -738,7 +738,7 @@ depending on Render's ephemeral filesystem.
 ### Why not use the visible roster message as storage?
 
 A presentation post is routinely edited or may be deleted. It is not a safe
-canonical record. The Officer-only control Forum survives those operations and
+canonical record. The Marshal-only control Forum survives those operations and
 also keeps member delivery and confirmation history away from the coordinator
 presentation Forums and public signup channel.
 
@@ -804,8 +804,8 @@ Roster and raid management commands are available to:
 
 - Configured owner.
 - Discord administrators.
+- Marshal role.
 - Officer role.
-- Raid Coordinator role.
 
 Member DM buttons are available only to the member represented by that
 participant record.
@@ -1159,10 +1159,10 @@ The first production release is complete only when:
 - Every roster has exactly one matching numbered team role and one primary team
   channel.
 - Roster builders and controls refuse to operate outside `📋raid-rosters`.
-- Officers and Coordinators cannot manually create posts, reply, react, edit,
+- Marshals and Officers cannot manually create posts, reply, react, edit,
   delete, or manage `📋raid-rosters` and `📨signup-requests`.
-- Officers can read but cannot manually mutate `🗄️zors-raid-control`; Raid
-  Coordinators cannot view it.
+- Marshals can read but cannot manually mutate `🗄️zors-raid-control`; Officers
+  cannot view it.
 - Zors Bot creates and updates all three Forums after validated interactions.
 - Administrator bypass is explicitly accepted and documented.
 - Each saved roster remains one persistent Forum post updated in place.
@@ -1219,7 +1219,7 @@ The first production release is complete only when:
 
 ## Recommended First Build
 
-Start with Phase 1 only: the three private Forums, Officer-only canonical
+Start with Phase 1 only: the three private Forums, Marshal-only canonical
 storage, and reusable roster builder. The request workflow and reminder
 scheduler should not be started until roster reconstruction survives a full
 bot restart. This establishes the durable foundation before any raider depends

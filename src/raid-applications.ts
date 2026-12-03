@@ -594,7 +594,7 @@ function panelContent(): string {
     "## Apply to Raid with Betrayed",
     "",
     "Use the button below to submit a private raid application.",
-    "Your answers will be visible only to Betrayed Officers and Raid Coordinators.",
+    "Your answers will be visible only to Betrayed Marshals and Officers.",
     "",
     "You will choose your raid availability, character, and preferences, then answer four written questions.",
   ].join("\n");

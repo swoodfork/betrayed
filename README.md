@@ -8,7 +8,7 @@ Zors Bot is being developed test-guild-first. The current milestone provides:
 - Owner-only sanitized JSON inventory export
 - A concise public welcome for new test-guild members
 - An interactive welcome DM with raid application and PUG Voice actions
-- Administrator/Officer voice move commands with source-channel join behavior
+- Administrator/Marshal voice move commands with source-channel join behavior
 - Database-free Discord-native raid applications (disabled until channels are approved and bound)
 - Durable Discord-native 20/40-player raid rosters with Draft/Finalize/Revert
 - Guarded desired-state planning and explicitly approved production reconstruction
@@ -90,23 +90,24 @@ channel before pressing the PUG button.
 Channels in Welcome to Betrayed are public-readable but staff-published.
 `🔔announcements` is an official Discord announcement channel. `📌server-rules`,
 `👋welcome`, and `📝raid-application` deny member messages
-while allowing Guild Master, Discord Admin, Officer, and Zors Bot to publish.
+while allowing Guild Master, Discord Admin, Marshal, and Zors Bot to publish.
 The Test guild has Community enabled so it can mirror the announcement channel;
 `📌server-rules` is its rules channel and `👋welcome` receives Community updates.
 
 Every `/zors`, `/zors-owner`, and `/zors-roster` invocation is audited to the private
-`📜zors-command-log` channel in the Officer category. Audit entries include the
+`📜zors-command-log` channel in the Marshal category. Audit entries include the
 executor, source channel, supplied option values, response or error, and a
 successful, partially successful, or failed outcome.
 
-Every successfully delivered direct message from Zors is summarized in the
-private Officer-only `📜bot-message-log` channel. Each entry contains one line
-with the recipient and message type, plus one optional line listing button
-labels as non-interactive text. DM contents and normal guild-channel messages
-are not copied.
+Every direct-message delivery attempt from Zors is summarized in the private
+Marshal-only `📜bot-message-log` channel. Successful entries contain the
+recipient and message type, plus one optional line listing button labels as
+non-interactive text. Failed entries contain the recipient, message type,
+Discord error code, HTTP status, and sanitized reason. DM contents and normal
+guild-channel messages are not copied.
 
-`/zors play sound:Pump It Up` lets the owner, Administrators, Officers, and Raid
-Coordinators play an approved local sound in their current standard voice
+`/zors play sound:Pump It Up` lets the owner, Administrators, Marshals, and
+Officers play an approved local sound in their current standard voice
 channel. `/zors stop` stops playback and disconnects Zors. Only one sound or
 staff voice operation can run per server at a time. The initial catalog expects
 an authorized Ogg/Opus file at `content/sounds/pump-it-up.ogg`; deployments
@@ -117,7 +118,7 @@ available.
 The permanent Roster Control post and all roster posts live in
 `📋raid-rosters`. Builders use Discord member, class, specialization, group,
 slot, Bench, and Overflow selectors. Every saved revision is stored as a
-versioned JSON attachment in the Officer-visible `🗄️zors-raid-control` Forum,
+versioned JSON attachment in the Marshal-visible `🗄️zors-raid-control` Forum,
 then reconstructed at startup; no Render filesystem or database is required.
 Multiple coordinators may edit the same Draft concurrently: unrelated member
 and destination changes merge against the latest revision, while overlapping
@@ -125,13 +126,13 @@ member or occupied-slot edits stop with the exact conflict reason.
 An inactive Draft receives one reminder after 30 minutes. A coordinator can
 acknowledge that reminder and keep the Draft open for days without additional
 inactivity reminders; finalizing or reverting ends that Draft lifecycle.
-Officers and Raid Coordinators can use Zors controls but cannot manually create,
+Marshals and Officers can use Zors controls but cannot manually create,
 reply to, react to, edit, delete, or manage roster/request Forum posts.
 
 Roster buttons support Add Member, Move Member, Swap Members, Change Class /
-Spec, Remove Member, Finalize, Revert Draft, and Archive. Raid Coordinators may
+Spec, Remove Member, Finalize, Revert Draft, and Archive. Officers may
 use every operational roster control through Archive. Create, Edit, and
-permanent Delete require the owner, an Administrator, or an Officer; Delete is
+permanent Delete require the owner, an Administrator, or a Marshal; Delete is
 available only through `/zors-roster delete` to prevent accidental clicks. Delete is
 blocked until attached signup sheets are Clear and Archived, writes an immutable
 deleted-roster snapshot to `🗃️roster-archives`, permanently removes both roster
@@ -160,8 +161,8 @@ canonical message, reconciles duplicate reminders after overlapping worker
 deployments and during startup, and removes stale duplicates when the Draft is
 finalized or reverted. Continue Drafting deletes that reminder, records a
 message-free acknowledgement, and suppresses additional reminders until the
-current Draft lifecycle ends. The owner, Administrators, Officers, and Raid
-Coordinators may use the reminder controls.
+current Draft lifecycle ends. The owner, Administrators, Marshals, and Officers
+may use the reminder controls.
 
 Every class uses a guild-local `zors_<class>` custom emoji generated from the
 same solid-square template. Test and Production keep separate immutable emoji
@@ -196,7 +197,7 @@ Rescind never silently removes a Group or Bench assignment. If the member
 already has a finalized spot or is staged into a roster Draft, Zors asks whether
 they intend to withdraw from the raid and requires an explanation. The roster
 spot remains in place, the attendance status becomes **Not Attending**, and a
-detailed message is sent to Raid Coordinators for staff follow-up.
+detailed message is sent to Officers for staff follow-up.
 
 Pending requests are projected into the roster and signup sheet without being
 mixed into approved Overflow. Move Member lists assigned members and pending
@@ -207,7 +208,7 @@ approves staged requests and assigns the team role; Revert returns them to
 Pending. Staff can reject a still-pending request from its private post.
 
 Regular members see only **Request a Spot** on an open signup sheet. Authorized
-Raid Coordinators, Officers, Administrators, and the owner manage its lifecycle
+Officers, Marshals, Administrators, and the owner manage its lifecycle
 contextually from either the roster post or the bound team channel containing
 that roster's active sheet with `/zors-signup-admin close`,
 `restart-week`, `restart-custom`, `clear`, or `bump`. Bump posts the replacement
@@ -256,7 +257,7 @@ and new placement, roster revision, and roster link to Raider Responses.
 Automated attendance responses, withdrawal explanations, assignment issues,
 and roster disputes are delivered to one persistent team post in the
 protected, bot-managed Raider Responses Forum instead of
-`🔐coordinator-affairs`. A newer actionable DM removes controls from the
+`🔐officer-affairs`. A newer actionable DM removes controls from the
 member's superseded attendance, withdrawal, or dispute DM.
 Declined members retain an **I can make it now** follow-up action. Tentative
 members retain **I can make it** and **I can not make it** actions; either change
@@ -294,8 +295,8 @@ Stop the bot with `Ctrl+C`.
 ## Raid applications
 
 The desired state adds public read-only `📝raid-application` beneath `👋welcome`
-and a private `📨raid-applicants` Forum beneath Raid Coordinator Affairs. Only
-Guild Masters, Discord Administrators, Officers, Raid Coordinators, and Zors
+and a private `📨raid-applicants` Forum beneath Officer Affairs. Only
+Guild Masters, Discord Administrators, Marshals, Officers, and Zors
 Bot can view the Forum.
 
 Applicants start from a persistent channel button. Four Discord dropdowns
@@ -312,7 +313,7 @@ SQLite or external database is used. The exact questions are documented in
 
 ## Staff voice commands
 
-Discord administrators and members with the immutable Officer role binding can
+Discord administrators and members with the immutable Marshal role binding can
 run:
 
 - `/zors move-channel source:#Current destination:#Destination`
@@ -341,8 +342,8 @@ joins each source channel in turn, performs the action, and then leaves.
 Disconnected members, protected members, members already in a move destination,
 and failures are reported in the command's private response.
 
-Officers cannot use these commands against the server owner, Administrators, or
-other Officers. Administrators retain authority over all members allowed by
+Marshals cannot use these commands against the server owner, Administrators, or
+other Marshals. Administrators retain authority over all members allowed by
 Discord's role hierarchy, except that mass mute and deafen actions always skip
 the server owner and the person executing the command. Move commands may still
 move either person when they match the requested channel, member, or role.
@@ -357,7 +358,7 @@ runtime-managed and preserves it during approved permission replacement.
 
 Zors Bot registers commands only in the immutable Betrayed Test and production
 guild bindings. Voice move commands require Discord Administrator permission or
-the bound Officer role for that guild. Production inventory and onboarding
+the bound Marshal role for that guild. Production inventory and onboarding
 remain independently controlled by their environment flags.
 
 ## Read-only inventory
@@ -454,9 +455,16 @@ Before applying, the command:
 
 The apply engine supports category/channel creation, rename, move, allowlisted role permissions, role ordering, and category permission profiles. Review actions are skipped. It has no deletion operation.
 
-Staff-role staging can also create/update allowlisted roles, establish Guild Master above Officer, and ensure the private Officer category overwrites. Discord allows a bot to grant only permissions it currently holds, so Zors Bot requires temporary Administrator in Betrayed Test for a plan that creates an Administrator role. Remove temporary Administrator and Manage Roles immediately after verification.
+Staff-role staging can also create/update allowlisted roles, establish Guild Master above Marshal, and ensure the private Marshal category overwrites. Discord allows a bot to grant only permissions it currently holds, so Zors Bot requires temporary Administrator in Betrayed Test for a plan that creates an Administrator role. Remove temporary Administrator and Manage Roles immediately after verification.
 
-Discord does not allow a bot to place a role above its own highest role. Provisioned Guild Master and Officer roles are ordered directly below Zors Bot. After verification, the server owner can manually move Guild Master and Officer above Zors Bot; Guild Master remains above Officer.
+Marshals and Officers receive Discord's `PinMessages` permission at the role
+level, allowing them to pin messages in channels they can access.
+
+All configured 20-player and 40-player team roles are mentionable by anyone who
+can send a message in the current channel. The desired-state planner enforces
+this setting in both Test and Production.
+
+Discord does not allow a bot to place a role above its own highest role. Provisioned Guild Master and Marshal roles are ordered directly below Zors Bot. After verification, the server owner can manually move Guild Master and Marshal above Zors Bot; Guild Master remains above Marshal.
 
 Test cleanup is a separate command. A cleanup target must be ID/name-bound and proven by an apply audit to have been created by the referenced test plan. The cleanup command refuses production and requires its own exact approval hash.
 

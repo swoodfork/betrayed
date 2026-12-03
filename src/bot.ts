@@ -213,9 +213,9 @@ async function handleZorsCommand(
       "`/zors status` — Check whether the bot is online.",
       "`/zors help` — Show this command list.",
       "`/zors play`, `stop` — Play or stop an approved sound in your voice channel.",
-      "`/zors move-channel`, `move-members`, `move-role` — Administrator/Officer voice moves.",
-      "`/zors mute-*`, `unmute-*`, `deafen-*`, `undeafen-*` — Administrator/Officer voice moderation.",
-      "`/zors disconnect-*` — Administrator/Officer voice disconnects.",
+      "`/zors move-channel`, `move-members`, `move-role` — Administrator/Marshal voice moves.",
+      "`/zors mute-*`, `unmute-*`, `deafen-*`, `undeafen-*` — Administrator/Marshal voice moderation.",
+      "`/zors disconnect-*` — Administrator/Marshal voice disconnects.",
       "`/zors mute-soundboard-channel`, `unmute-soundboard-channel` — Channel soundboard controls.",
     ];
   if (interaction.user.id === config.DISCORD_OWNER_USER_ID) {

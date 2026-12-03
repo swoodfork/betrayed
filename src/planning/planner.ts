@@ -8,6 +8,7 @@ export type PlanAction =
       permissions: string[];
       hierarchyRank: number | null;
       color: string | null;
+      mentionable: boolean;
     }
   | {
       action: "rename-role";
@@ -27,6 +28,12 @@ export type PlanAction =
       roleKey: string;
       roleId: string;
       color: string;
+    }
+  | {
+      action: "update-role-mentionable";
+      roleKey: string;
+      roleId: string;
+      mentionable: boolean;
     }
   | {
       action: "reorder-roles";
@@ -143,19 +150,27 @@ export interface DryRunPlan {
   actions: PlanAction[];
 }
 
-function normalizeName(name: string): string {
-  return name.normalize("NFKC").trim().toLocaleLowerCase();
+export interface PlannerBindings {
+  roles?: Record<string, string>;
+  categories?: Record<string, string>;
+  channels?: Record<string, string>;
 }
 
-function desiredNames(name: string, aliases: string[]): Set<string> {
-  return new Set([name, ...aliases].map(normalizeName));
+function normalizeName(name: string): string {
+  return name.normalize("NFKC").trim().toLocaleLowerCase();
 }
 
 function matchingChannels(
   currentChannels: PlannerInventory["channels"],
   channel: DesiredState["categories"][number]["channels"][number],
 ): PlannerInventory["channels"] {
-  const names = desiredNames(channel.name, channel.aliases);
+  const exactMatches = currentChannels.filter(
+    (current) => normalizeName(current.name) === normalizeName(channel.name),
+  );
+  if (exactMatches.length > 0) {
+    return exactMatches;
+  }
+  const names = new Set(channel.aliases.map(normalizeName));
   return currentChannels.filter((current) =>
     names.has(normalizeName(current.name)),
   );
@@ -211,6 +226,7 @@ export function createDryRunPlan(
   desired: DesiredState,
   inventory: PlannerInventory,
   boundaries: { testGuildId: string; productionGuildId: string },
+  bindings: PlannerBindings = {},
 ): DryRunPlan {
   if (inventory.guild.id === boundaries.productionGuildId) {
     throw new Error("Refusing to plan test mutations against the production guild.");
@@ -222,6 +238,7 @@ export function createDryRunPlan(
 
   const actions: PlanAction[] = [];
   const matchedIds = new Set<string>();
+  const matchedRoleIds = new Set<string>();
   const desiredRoleIds = new Map<string, string | null>();
   const hierarchyRoles = desired.roles
     .filter((role) => role.hierarchyRank !== null)
@@ -231,13 +248,20 @@ export function createDryRunPlan(
     );
 
   for (const role of desired.roles) {
-    const currentRole = inventory.roles.find(
-      (candidate) =>
-        [role.name, ...role.aliases].some(
-          (name) => normalizeName(candidate.name) === normalizeName(name),
-        ),
-    );
+    const boundRoleId = bindings.roles?.[role.key];
+    const currentRole = boundRoleId
+      ? inventory.roles.find((candidate) => candidate.id === boundRoleId)
+      : inventory.roles.find(
+          (candidate) =>
+            !matchedRoleIds.has(candidate.id) &&
+            [role.name, ...role.aliases].some(
+              (name) => normalizeName(candidate.name) === normalizeName(name),
+            ),
+        );
     desiredRoleIds.set(role.key, currentRole?.id ?? null);
+    if (currentRole) {
+      matchedRoleIds.add(currentRole.id);
+    }
 
     if (!currentRole) {
       if (role.createIfMissing) {
@@ -248,6 +272,7 @@ export function createDryRunPlan(
           permissions: role.permissions,
           hierarchyRank: role.hierarchyRank,
           color: role.color,
+          mentionable: role.mentionable ?? false,
         });
       } else {
         actions.push({
@@ -294,6 +319,19 @@ export function createDryRunPlan(
         color: role.color,
       });
     }
+
+    if (
+      !currentRole.managed &&
+      role.mentionable !== undefined &&
+      currentRole.mentionable !== role.mentionable
+    ) {
+      actions.push({
+        action: "update-role-mentionable",
+        roleKey: role.key,
+        roleId: currentRole.id,
+        mentionable: role.mentionable,
+      });
+    }
   }
 
   const currentHierarchy = hierarchyRoles
@@ -330,10 +368,22 @@ export function createDryRunPlan(
   ).sort((left, right) => left.position - right.position || left.id.localeCompare(right.id));
 
   for (const [desiredPosition, category] of desired.categories.entries()) {
-    const categoryNames = desiredNames(category.name, category.aliases);
-    const matches = currentCategories.filter((current) =>
-      categoryNames.has(normalizeName(current.name)),
+    const boundCategoryId = bindings.categories?.[category.key];
+    const exactCategoryMatches = currentCategories.filter(
+      (current) =>
+        !matchedIds.has(current.id) &&
+        normalizeName(current.name) === normalizeName(category.name),
     );
+    const categoryAliases = new Set(category.aliases.map(normalizeName));
+    const matches = boundCategoryId
+      ? currentCategories.filter((current) => current.id === boundCategoryId)
+      : exactCategoryMatches.length > 0
+        ? exactCategoryMatches
+        : currentCategories.filter(
+            (current) =>
+              !matchedIds.has(current.id) &&
+              categoryAliases.has(normalizeName(current.name)),
+          );
 
     if (matches.length > 1) {
       throw new Error(
@@ -420,7 +470,13 @@ export function createDryRunPlan(
     }
 
     for (const channel of category.channels) {
-      const channelMatches = matchingChannels(currentChannels, channel);
+      const boundChannelId = bindings.channels?.[channel.key];
+      const channelMatches = boundChannelId
+        ? currentChannels.filter((current) => current.id === boundChannelId)
+        : matchingChannels(
+            currentChannels.filter((current) => !matchedIds.has(current.id)),
+            channel,
+          );
 
       if (channelMatches.length > 1) {
         throw new Error(
@@ -435,7 +491,12 @@ export function createDryRunPlan(
           )
         : undefined;
       const afterMatches = afterChannel
-        ? matchingChannels(currentChannels, afterChannel)
+        ? bindings.channels?.[afterChannel.key]
+          ? currentChannels.filter(
+              (current) =>
+                current.id === bindings.channels?.[afterChannel.key],
+            )
+          : matchingChannels(currentChannels, afterChannel)
         : [];
       if (afterMatches.length > 1) {
         throw new Error(

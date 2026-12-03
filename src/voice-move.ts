@@ -129,7 +129,7 @@ async function executeVoiceMoveUnlocked(
   if (!authorized) {
     await interaction.reply({
       content:
-        "Only Discord administrators and members with the Officer role can use voice move commands.",
+        "Only Discord administrators and members with the Marshal role can use voice move commands.",
       flags: MessageFlags.Ephemeral,
     });
     return;

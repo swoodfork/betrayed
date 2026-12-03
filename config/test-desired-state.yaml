@@ -22,8 +22,8 @@ roles:
     permissions:
       - Administrator
   - key: officer
-    name: Officer
-    aliases: [Officers]
+    name: Marshal
+    aliases: [General, Officer, Officers]
     createIfMissing: true
     hierarchyRank: 2
     color: "#AD1457"
@@ -31,6 +31,8 @@ roles:
       - ViewAuditLog
       - ManageRoles
       - ManageMessages
+      - MentionEveryone
+      - PinMessages
       - ModerateMembers
       - KickMembers
       - BanMembers
@@ -39,12 +41,14 @@ roles:
       - MuteMembers
       - DeafenMembers
   - key: raid-coordinator
-    name: Raid Coordinator
+    name: Officer
+    aliases: [Raid Coordinator, Raid Coordinators]
     createIfMissing: true
     hierarchyRank: 3
     color: "#1ABC9C"
     permissions:
       - ManageMessages
+      - PinMessages
       - MoveMembers
       - DeafenMembers
   - key: council
@@ -89,48 +93,56 @@ roles:
     createIfMissing: true
     hierarchyRank: 7
     color: "#5DADE2"
+    mentionable: true
     permissions: []
   - key: tenshock-40-team
     name: Tenshock 40 Team
     createIfMissing: true
     hierarchyRank: 8
     color: "#3498DB"
+    mentionable: true
     permissions: []
   - key: herc-40-team
     name: Herc 40 Team
     createIfMissing: true
     hierarchyRank: 9
     color: "#2874A6"
+    mentionable: true
     permissions: []
   - key: zors-20-team
     name: Zors 20 Team
     createIfMissing: true
     hierarchyRank: 10
     color: "#F7DC6F"
+    mentionable: true
     permissions: []
   - key: josh-20-team
     name: Josh 20 Team
     createIfMissing: true
     hierarchyRank: 11
     color: "#F4D03F"
+    mentionable: true
     permissions: []
   - key: tenshock-20-team
     name: Tenshock 20 Team
     createIfMissing: true
     hierarchyRank: 12
     color: "#F1C40F"
+    mentionable: true
     permissions: []
   - key: qzark-20-team
     name: Qzark 20 Team
     createIfMissing: true
     hierarchyRank: 13
     color: "#D4AC0D"
+    mentionable: true
     permissions: []
   - key: herc-20-team
     name: Herc 20 Team
     createIfMissing: true
     hierarchyRank: 14
     color: "#B7950B"
+    mentionable: true
     permissions: []
   - key: zors-bot
     name: Zors Bot
@@ -613,17 +625,20 @@ categories:
         permissionProfile: welcome-feed
         preserveHistory: false
   - key: staff
-    name: "🔒 Officer 🔒"
+    name: "🔒 Marshal 🔒"
     aliases:
       - Officer
+      - General
       - Staff
+      - "🔒 Officer 🔒"
       - "Officer [hidden] 🔒"
     permissionProfile: staff-private
     channels:
       - key: internal-affairs
-        name: "🗝️officer-affairs"
+        name: "🗝️marshal-affairs"
         aliases:
           - internal-affairs
+          - "🗝️officer-affairs"
           - "🔒internal-affairs"
           - "🔒officer-affairs"
         type: text
@@ -651,22 +666,25 @@ categories:
         preserveHistory: true
         positionAfter: bot-message-log
       - key: officer-voice
-        name: "🔊 Officer Chat"
+        name: "🔊 Marshal Chat"
         aliases:
+          - "🔊 Officer Chat"
           - "🔒 Officer Voice"
         type: voice
         permissionProfile: staff-private
         preserveHistory: false
 
   - key: raid-coordinator
-    name: "🔒 Raid Coordinator 🔒"
+    name: "🔒 Officer 🔒"
     aliases:
+      - "🔒 Raid Coordinator 🔒"
       - "📋 Raid Coordinator 📋"
     permissionProfile: raid-coordinator-private
     channels:
       - key: coordinator-chat
-        name: "🔐coordinator-affairs"
+        name: "🔐officer-affairs"
         aliases:
+          - "🔐coordinator-affairs"
           - "📋coordinator-chat"
           - "🔒coordinator-affairs"
         type: text
@@ -708,8 +726,9 @@ categories:
         preserveHistory: true
         positionAfter: signup-requests
       - key: coordinator-voice
-        name: "🔊 Coordinator Chat"
+        name: "🔊 Officer Chat"
         aliases:
+          - "🔊 Coordinator Chat"
           - "🔊 Coordinator Voice"
         type: voice
         permissionProfile: raid-coordinator-private

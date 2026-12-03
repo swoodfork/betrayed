@@ -82,6 +82,7 @@ const inventory: ProductionInventory = {
       position: 0,
       memberCount: 1,
       managed: false,
+      mentionable: false,
       color: "#000000",
       permissions: [],
     },
@@ -140,6 +141,7 @@ describe("createProductionPlan", () => {
       from: "Old Community",
       to: "Community",
     });
+
     expect(plan.actions).toContainEqual({
       action: "move-channel",
       channelKey: "general",
@@ -172,6 +174,26 @@ describe("createProductionPlan", () => {
       inheritFromCategory: true,
       overwrites: [],
     });
+  });
+
+  it("uses immutable channel IDs when aliases are ambiguous", () => {
+    const duplicateInventory: ProductionInventory = {
+      ...inventory,
+      channels: [
+        ...inventory.channels,
+        {
+          id: "523456789012345678",
+          name: "general",
+          type: "GuildText",
+          parentId: "223456789012345678",
+          position: 2,
+        },
+      ],
+    };
+
+    expect(() =>
+      createProductionPlan(desired, bindings, duplicateInventory),
+    ).not.toThrow();
   });
 
   it("rejects a resource that is both bound and retired", () => {
@@ -232,6 +254,7 @@ describe("createProductionPlan", () => {
           position: 3,
           memberCount: 1,
           managed: false,
+          mentionable: false,
           color: "#123456",
           permissions: [],
         },
@@ -241,6 +264,7 @@ describe("createProductionPlan", () => {
           position: 10,
           memberCount: 1,
           managed: false,
+          mentionable: false,
           color: "#000000",
           permissions: [],
         },
