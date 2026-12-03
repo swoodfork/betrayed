@@ -460,6 +460,11 @@ Staff-role staging can also create/update allowlisted roles, establish Guild Mas
 Marshals and Officers receive Discord's `PinMessages` permission at the role
 level, allowing them to pin messages in channels they can access.
 
+Officers receive Discord's native `ManageRoles` permission. Discord role
+hierarchy limits them to assigning and managing roles below Officer, including
+the configured 20-player and 40-player team roles; Marshal and higher roles
+remain protected.
+
 Officers can view and read message history in every private 20-player and
 40-player team channel. Team members and Marshals retain their existing write
 access; Officer visibility is read-only.

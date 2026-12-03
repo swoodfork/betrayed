@@ -7,6 +7,19 @@ import { describe, expect, it } from "vitest";
 import { desiredStateSchema } from "../src/planning/schema.js";
 
 describe("raid roster desired state", () => {
+  it("allows Officers to manage lower-ranked team roles", async () => {
+    const file = await readFile(
+      path.resolve("config/test-desired-state.yaml"),
+      "utf8",
+    );
+    const desired = desiredStateSchema.parse(parse(file));
+    const officer = desired.roles.find(
+      ({ key }) => key === "raid-coordinator",
+    );
+
+    expect(officer?.permissions).toContain("ManageRoles");
+  });
+
   it("keeps storage hidden and coordinator Forums read-only for staff", async () => {
     const file = await readFile(
       path.resolve("config/test-desired-state.yaml"),

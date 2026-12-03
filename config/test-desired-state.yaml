@@ -47,6 +47,7 @@ roles:
     hierarchyRank: 3
     color: "#1ABC9C"
     permissions:
+      - ManageRoles
       - ManageMessages
       - PinMessages
       - MoveMembers

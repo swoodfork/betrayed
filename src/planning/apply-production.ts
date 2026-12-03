@@ -549,6 +549,7 @@ async function main(): Promise<void> {
     const guild = await client.guilds.fetch(
       config.DISCORD_PRODUCTION_GUILD_ID,
     );
+    await guild.roles.fetch();
     const botMember = await guild.members.fetchMe();
     if (!botMember.permissions.has(PermissionsBitField.Flags.Administrator)) {
       throw new Error(

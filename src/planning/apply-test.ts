@@ -456,6 +456,7 @@ async function main(): Promise<void> {
   try {
     await client.login(config.DISCORD_TOKEN);
     const guild = await client.guilds.fetch(config.DISCORD_TEST_GUILD_ID);
+    await guild.roles.fetch();
     const botMember = await guild.members.fetchMe();
     if (!botMember.permissions.has(PermissionsBitField.Flags.ManageChannels)) {
       throw new Error(
