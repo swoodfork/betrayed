@@ -335,6 +335,18 @@ export const zorsRosterCommand = new SlashCommandBuilder()
   )
   .addSubcommand((command) =>
     command
+      .setName("restore")
+      .setDescription("Restore an archived roster from the Roster Control post")
+      .addStringOption((option) =>
+        option
+          .setName("roster")
+          .setDescription("Archived roster to restore")
+          .setAutocomplete(true)
+          .setRequired(true),
+      ),
+  )
+  .addSubcommand((command) =>
+    command
       .setName("copy-groups")
       .setDescription("Copy active groups from another roster into this Draft"),
   )

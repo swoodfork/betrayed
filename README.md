@@ -147,6 +147,11 @@ sends new and approved assignments automatically. Group-to-Bench moves and
 removals ask the executor whether to notify, defaulting to silent; Group moves,
 Bench-to-Group moves, swaps, and class/spec-only edits do not notify members.
 
+`/zors-roster restore` runs from the permanent Zors Roster Control post and
+reactivates an archived roster only when its finalized snapshot still exists
+and no active roster claims its team role or team channel. Restore preserves the
+roster ID and revision history, reopens its post, and restores its controls.
+
 Run `/zors-roster copy-groups` inside the destination roster post to open a
 private copy wizard. Choose another active roster, select one or more source
 groups, select the first destination group, and confirm the sequential mapping.
@@ -223,6 +228,8 @@ cycle and clears its requests, but permanently clears that sheet and removes
 all restart controls. A new sheet can then be created from the roster post.
 Restart and Clear refuse while a request is staged in a roster Draft, requiring
 staff to Finalize or Revert first.
+Startup reconstruction recreates a missing active signup message before
+refreshing attendance controls.
 Zors permits only one non-cleared signup sheet in a team channel, even when
 multiple rosters reference that channel.
 Raid dates and hour pickers use fixed PST (UTC−8) throughout the year. Raid

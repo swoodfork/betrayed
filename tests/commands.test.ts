@@ -148,6 +148,7 @@ describe("Zors Bot command registration", () => {
       "finalize",
       "revert",
       "archive",
+      "restore",
       "copy-groups",
       "delete",
       "help",

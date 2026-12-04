@@ -53,6 +53,7 @@ import {
   planRosterGroupCopy,
   raidRosterDocumentSchema,
   removeRosterAssignment,
+  restoreArchivedRoster as restoreArchivedRosterState,
   revertRoster,
   rosterSizeSchema,
   swapRosterAssignments,
@@ -271,6 +272,21 @@ export function isTeamRoleAvailableForRoster(
       roster.rosterId !== exceptRosterId &&
       roster.status !== "archived" &&
       roster.teamRoleId === teamRoleId,
+  );
+}
+
+export function isTeamChannelAvailableForRoster(
+  rosters: Iterable<
+    Pick<RaidRosterDocument, "rosterId" | "teamChannelId" | "status">
+  >,
+  teamChannelId: string,
+  exceptRosterId?: string,
+): boolean {
+  return ![...rosters].some(
+    (roster) =>
+      roster.rosterId !== exceptRosterId &&
+      roster.status !== "archived" &&
+      roster.teamChannelId === teamChannelId,
   );
 }
 
@@ -1103,6 +1119,46 @@ export class RaidRosterService {
     });
   }
 
+  private async recoverMissingSignupMessage(
+    guild: Guild,
+    signup: RaidSignupSheet,
+  ): Promise<boolean> {
+    const roster = this.rosters.get(signup.rosterId);
+    if (!roster) {
+      throw new Error("The signup sheet's roster is unavailable.");
+    }
+    const channel = await guild.channels.fetch(signup.channelId);
+    if (!channel?.isTextBased() || !channel.isSendable()) {
+      throw new Error("The signup sheet channel cannot receive a replacement.");
+    }
+    try {
+      await channel.messages.fetch(signup.messageId);
+      return false;
+    } catch (error) {
+      if (!(error instanceof DiscordAPIError) || error.code !== 10_008) {
+        throw error;
+      }
+    }
+    const replacement = await channel.send({
+      embeds: this.signupSheetEmbeds(signup, roster),
+      components: this.signupSheetComponents(signup),
+      allowedMentions: { parse: [] },
+    });
+    const recovered = {
+      ...signup,
+      messageId: replacement.id,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      await this.persistSignupSheet(guild, recovered);
+    } catch (error) {
+      await replacement.delete().catch(() => undefined);
+      throw error;
+    }
+    Object.assign(signup, recovered);
+    return true;
+  }
+
   private signupRequestComponents(
     request: RaidSignupRequest,
   ): ActionRowBuilder<ButtonBuilder>[] {
@@ -1624,9 +1680,13 @@ export class RaidRosterService {
             : undefined,
         );
       }
-      if (signupNameChanged) {
+      const signupMessageRecovered = await this.recoverMissingSignupMessage(
+        guild,
+        signup,
+      );
+      if (signupNameChanged && !signupMessageRecovered) {
         await this.persistSignupSheet(guild, signup);
-      } else {
+      } else if (!signupMessageRecovered) {
         const channel = await guild.channels.fetch(signup.channelId);
         if (!channel?.isTextBased()) {
           throw new Error(`Raid signup ${signup.raidId} channel is unavailable.`);
@@ -2524,6 +2584,68 @@ export class RaidRosterService {
     }
   }
 
+  public async restoreArchivedRoster(
+    guild: Guild,
+    rosterId: string,
+  ): Promise<RaidRosterDocument> {
+    const archived = this.rosters.get(rosterId);
+    if (!archived) {
+      throw new Error("That archived roster is unavailable.");
+    }
+    if (
+      !isTeamRoleAvailableForRoster(
+        this.rosters.values(),
+        archived.teamRoleId,
+        archived.rosterId,
+      )
+    ) {
+      throw new Error(
+        "Another active roster already uses this roster's team role.",
+      );
+    }
+    if (
+      !isTeamChannelAvailableForRoster(
+        this.rosters.values(),
+        archived.teamChannelId,
+        archived.rosterId,
+      )
+    ) {
+      throw new Error(
+        "Another active roster already uses this roster's team channel.",
+      );
+    }
+    const [teamRole, teamChannel] = await Promise.all([
+      guild.roles.fetch(archived.teamRoleId),
+      guild.channels.fetch(archived.teamChannelId),
+    ]);
+    if (
+      !teamRole ||
+      teamRole.managed ||
+      !isMatchingTeamRoleName(teamRole.name, archived.size)
+    ) {
+      throw new Error("The archived roster's team role is unavailable.");
+    }
+    if (
+      !teamChannel ||
+      (teamChannel.type !== ChannelType.GuildText &&
+        teamChannel.type !== ChannelType.GuildAnnouncement)
+    ) {
+      throw new Error("The archived roster's team channel is unavailable.");
+    }
+    if (
+      !teamChannel
+        .permissionsFor(teamRole)
+        ?.has(PermissionFlagsBits.ViewChannel)
+    ) {
+      throw new Error("The archived roster's team role cannot view its channel.");
+    }
+    const restored = structuredClone(archived);
+    restoreArchivedRosterState(restored);
+    await this.ensureFinalizedRosterRoles(guild, restored);
+    await this.persist(guild, restored);
+    return structuredClone(restored);
+  }
+
   private async archiveDeletedRoster(
     guild: Guild,
     roster: RaidRosterDocument,
@@ -2714,6 +2836,7 @@ export class RaidRosterService {
           "`/zors-roster finalize` — Publish the working Draft.",
           "`/zors-roster revert` — Restore the last finalized snapshot.",
           "`/zors-roster archive` — Archive a finalized roster.",
+          "`/zors-roster restore` — Restore an archived roster from the Roster Control post.",
           "`/zors-roster copy-groups` — Copy selected groups from another active roster into this roster's Draft.",
           "`/zors-roster delete` — Marshal-only permanent deletion after an immutable archive.",
           "Use the buttons on a roster post to add, move, swap, change, or remove members.",
@@ -2726,11 +2849,26 @@ export class RaidRosterService {
       await this.createRoster(interaction, binding);
       return;
     }
-    const roster = await this.rosterFromCommand(interaction, binding);
     const guild = interaction.guild;
     if (!guild) {
       throw new Error("Roster commands require a guild.");
     }
+    if (subcommand === "restore") {
+      if (
+        interaction.channelId !==
+        this.controlPanelByGuild.get(binding.guildId)
+      ) {
+        throw new Error(
+          "Restore rosters only from the permanent Zors Roster Control post.",
+        );
+      }
+      const rosterId = interaction.options.getString("roster", true);
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const restored = await this.restoreArchivedRoster(guild, rosterId);
+      await interaction.editReply(`Restored **${restored.name}**.`);
+      return;
+    }
+    const roster = await this.rosterFromCommand(interaction, binding);
     if (subcommand === "edit") {
       await this.editRoster(interaction, roster);
       return;
@@ -3139,6 +3277,26 @@ export class RaidRosterService {
     }
     const focusedOption = interaction.options.getFocused(true);
     const focused = String(focusedOption.value).toLowerCase();
+    if (
+      focusedOption.name === "roster" &&
+      interaction.options.getSubcommand() === "restore"
+    ) {
+      const choices = [...this.rosters.values()]
+        .filter(
+          (roster) =>
+            roster.guildId === interaction.guildId &&
+            roster.status === "archived" &&
+            roster.name.toLowerCase().includes(focused),
+        )
+        .sort((left, right) => left.name.localeCompare(right.name))
+        .slice(0, 25)
+        .map((roster) => ({
+          name: roster.name,
+          value: roster.rosterId,
+        }));
+      await interaction.respond(choices);
+      return true;
+    }
     if (focusedOption.name !== "team-role") {
       return false;
     }
@@ -5923,6 +6081,58 @@ export class RaidRosterService {
     }
     await this.sendAttendanceConfirmations(guild, nextSignup, roster);
     return cleared;
+  }
+
+  public async rescheduleSignup(
+    guild: Guild,
+    raidId: string,
+    date: string,
+    startHour: number,
+    endHour: number,
+    binding: RaidRosterBinding,
+  ): Promise<number> {
+    if (!isRaidRosterBindingComplete(binding)) {
+      throw new Error("Raid roster signup archives are not configured.");
+    }
+    const current = this.signupSheets.get(raidId);
+    if (!current || current.guildId !== guild.id) {
+      throw new Error("That signup sheet is unavailable.");
+    }
+    if (current.status === "cleared") {
+      throw new Error("A cleared signup sheet cannot be restarted.");
+    }
+    const closed =
+      current.status === "closed"
+        ? current
+        : {
+            ...current,
+            status: "closed" as const,
+            updatedAt: new Date().toISOString(),
+          };
+    if (current.status !== "closed") {
+      await this.persistSignupSheet(guild, closed);
+    }
+    const startAt = pstDateHour(date, startHour);
+    let endAt = pstDateHour(date, endHour);
+    if (new Date(endAt) <= new Date(startAt)) {
+      endAt = new Date(
+        new Date(endAt).getTime() + 24 * 60 * 60 * 1_000,
+      ).toISOString();
+    }
+    return this.restartSignupSheet(
+      guild,
+      closed,
+      {
+        ...closed,
+        startAt,
+        endAt,
+        status: "open",
+        cycle: closed.cycle + 1,
+        updatedAt: new Date().toISOString(),
+      },
+      binding,
+      "restart-custom",
+    );
   }
 
   private async handleRaidControlButton(

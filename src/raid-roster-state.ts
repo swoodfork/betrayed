@@ -591,6 +591,7 @@ export function revertRoster(
   if (!roster.draftRevision) {
     throw new Error("This roster has no Draft changes to revert.");
   }
+
   roster.draftRevision = roster.finalizedRevision
     ? null
     : {
@@ -602,6 +603,21 @@ export function revertRoster(
   roster.status = roster.finalizedRevision ? "finalized" : "draft";
   roster.warningMessageId = null;
   roster.draftWarningAcknowledged = false;
+}
+
+export function restoreArchivedRoster(
+  roster: RaidRosterDocument,
+): void {
+  if (roster.status !== "archived") {
+    throw new Error("Only archived rosters can be restored.");
+  }
+  if (!roster.finalizedRevision) {
+    throw new Error("An archived roster needs a finalized snapshot before restore.");
+  }
+  if (roster.draftRevision) {
+    throw new Error("An archived roster cannot be restored with a Draft.");
+  }
+  roster.status = "finalized";
 }
 
 export function describePlacement(placement: RosterPlacement): string {

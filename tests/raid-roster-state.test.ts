@@ -11,6 +11,7 @@ import {
   moveRosterAssignment,
   planRosterGroupCopy,
   raidRosterDocumentSchema,
+  restoreArchivedRoster,
   revertRoster,
   validateClassSpecialization,
   validateRosterAssignments,
@@ -24,6 +25,7 @@ import {
   canonicalDraftWarningMessageId,
   activeSignupConflictForRoster,
   isMatchingTeamRoleName,
+  isTeamChannelAvailableForRoster,
   isTeamRoleAvailableForRoster,
   signupAdminContextForChannel,
   signupRequestIdFromMoveSelection,
@@ -568,6 +570,46 @@ describe("raid roster state", () => {
     expect(
       isTeamRoleAvailableForRoster([existing], existing.teamRoleId),
     ).toBe(true);
+  });
+
+  it("allows each team channel on only one active roster", () => {
+    const existing = roster();
+
+    expect(
+      isTeamChannelAvailableForRoster(
+        [existing],
+        existing.teamChannelId,
+        existing.rosterId,
+      ),
+    ).toBe(true);
+    expect(
+      isTeamChannelAvailableForRoster([existing], existing.teamChannelId),
+    ).toBe(false);
+    existing.status = "archived";
+    expect(
+      isTeamChannelAvailableForRoster([existing], existing.teamChannelId),
+    ).toBe(true);
+  });
+
+  it("restores only archived rosters with a finalized snapshot", () => {
+    const archived = roster();
+    finalizeRoster(archived, ownerId);
+    archived.status = "archived";
+
+    restoreArchivedRoster(archived);
+
+    expect(archived.status).toBe("finalized");
+    expect(() => restoreArchivedRoster(archived)).toThrow(
+      "Only archived rosters can be restored.",
+    );
+
+    const neverFinalized = roster();
+    neverFinalized.status = "archived";
+    neverFinalized.finalizedRevision = null;
+    neverFinalized.draftRevision = null;
+    expect(() => restoreArchivedRoster(neverFinalized)).toThrow(
+      "needs a finalized snapshot",
+    );
   });
 
   it("blocks shrinking while any stored revision uses Groups 5–8", () => {
