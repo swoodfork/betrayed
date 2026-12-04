@@ -118,7 +118,8 @@ roles:
     mentionable: true
     permissions: []
   - key: josh-20-team
-    name: Josh 20 Team
+    name: Canada 20 Team
+    aliases: [Josh 20 Team]
     createIfMissing: true
     hierarchyRank: 11
     color: "#F4D03F"
@@ -519,7 +520,7 @@ permissionProfiles:
         allow: [ViewChannel]
         deny: []
   - key: josh-20-private
-    description: Josh 20 Team channel access.
+    description: Canada 20 Team channel access.
     overwrites:
       - roleKey: everyone
         allow: []
@@ -845,8 +846,8 @@ categories:
         permissionProfile: zors-20-private
         preserveHistory: false
       - key: josh-20-team-chat
-        name: "🗡️josh-20-team"
-        aliases: ["🔒josh-20-team"]
+        name: "🗡️canada-20-team"
+        aliases: ["🗡️josh-20-team", "🔒josh-20-team"]
         type: text
         permissionProfile: josh-20-private
         preserveHistory: false

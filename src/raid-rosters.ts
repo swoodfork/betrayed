@@ -34,6 +34,7 @@ import {
 import type { BotConfig } from "./config.js";
 import { sendLoggedDirectMessage } from "./direct-message-audit.js";
 import {
+  applyLiveNameMigrations,
   isRaidRosterBindingComplete,
   type RaidRosterBinding,
   type RaidRosterConfig,
@@ -936,6 +937,32 @@ export class RaidRosterService {
     return buildSignupSheetControls(signup);
   }
 
+  private async synchronizeRosterResponseName(
+    guild: Guild,
+    roster: RaidRosterDocument,
+  ): Promise<void> {
+    if (!roster.responseThreadId) {
+      return;
+    }
+    const [responseThread, teamRole] = await Promise.all([
+      guild.channels.fetch(roster.responseThreadId),
+      guild.roles.fetch(roster.teamRoleId),
+    ]);
+    if (!responseThread?.isThread()) {
+      throw new Error("The roster response thread is unavailable.");
+    }
+    if (!teamRole) {
+      throw new Error("The roster team role is unavailable.");
+    }
+    const expectedResponseName = `${teamRole.name} Responses`.slice(0, 100);
+    if (responseThread.name !== expectedResponseName) {
+      await responseThread.setName(
+        expectedResponseName,
+        "Synchronize Zors roster response name",
+      );
+    }
+  }
+
   private async refreshRosterPresentation(
     guild: Guild,
     roster: RaidRosterDocument,
@@ -955,6 +982,7 @@ export class RaidRosterService {
       components: buildRosterControls(roster),
       allowedMentions: { parse: [] },
     });
+    await this.synchronizeRosterResponseName(guild, roster);
   }
 
   private async fetchStoredSignupSheet(
@@ -1009,6 +1037,13 @@ export class RaidRosterService {
     }
     if (control.archived) {
       await control.setArchived(false, "Write Zors raid signup revision");
+    }
+    const expectedControlName = `Raid Signup — ${validated.name}`.slice(0, 100);
+    if (control.name !== expectedControlName) {
+      await control.setName(
+        expectedControlName,
+        "Synchronize Zors raid signup storage name",
+      );
     }
     const revisionMessage = await control.send({
       embeds: [
@@ -1117,6 +1152,23 @@ export class RaidRosterService {
     if (!roster) {
       throw new Error("The signup request roster is unavailable.");
     }
+    const signup = this.signupSheets.get(validated.raidId);
+    if (signup) {
+      const applicant = await guild.members
+        .fetch(validated.applicantId)
+        .catch(() => null);
+      const expectedThreadName =
+        `${applicant?.displayName ?? validated.applicantId} — ${signup.name}`.slice(
+          0,
+          100,
+        );
+      if (thread.name !== expectedThreadName) {
+        await thread.setName(
+          expectedThreadName,
+          "Synchronize Zors signup request name",
+        );
+      }
+    }
     await starter.edit({
       embeds: [buildRaidSignupRequestEmbed(validated, roster.name)],
       components: this.signupRequestComponents(validated),
@@ -1126,7 +1178,6 @@ export class RaidRosterService {
     this.signupRequestThreadIds.set(validated.requestId, threadId);
 
     await this.refreshRosterPresentation(guild, roster);
-    const signup = this.signupSheets.get(validated.raidId);
     if (signup) {
       await this.refreshSignupSheetPresentation(guild, signup);
     }
@@ -1417,6 +1468,8 @@ export class RaidRosterService {
     }
 
     let reconstructed = 0;
+    const migratedRosterIds = new Set<string>();
+    const migratedSignupIds = new Set<string>();
     for (const thread of controlThreads.values()) {
       const starter = await thread.fetchStarterMessage();
       const metadata = starter?.embeds[0]
@@ -1426,6 +1479,15 @@ export class RaidRosterService {
         continue;
       }
       const roster = await this.fetchStoredDocument(thread, metadata);
+      const migratedRosterName = applyLiveNameMigrations(
+        roster.name,
+        this.rosterConfig.liveNameMigrations,
+      );
+      const rosterNameChanged = migratedRosterName !== roster.name;
+      if (rosterNameChanged) {
+        roster.name = migratedRosterName;
+        migratedRosterIds.add(roster.rosterId);
+      }
       const presentation = await guild.channels.fetch(
         roster.presentationThreadId,
       );
@@ -1462,12 +1524,11 @@ export class RaidRosterService {
         components: buildRosterControls(roster),
         allowedMentions: { parse: [] },
       });
-      if (
-        await this.reconcileDraftWarningMessages(
-          roster,
-          presentation,
-        )
-      ) {
+      const draftWarningChanged = await this.reconcileDraftWarningMessages(
+        roster,
+        presentation,
+      );
+      if (rosterNameChanged || draftWarningChanged) {
         await this.persist(guild, roster);
       }
       await this.ensureFinalizedRosterRoles(guild, roster);
@@ -1487,6 +1548,16 @@ export class RaidRosterService {
         throw new Error(
           `Raid signup ${signup.raidId} references an unavailable guild or roster.`,
         );
+      }
+      const migratedSignupName = applyLiveNameMigrations(
+        signup.name,
+        this.rosterConfig.liveNameMigrations,
+      );
+      const signupNameChanged = migratedSignupName !== signup.name;
+      if (signupNameChanged) {
+        signup.name = migratedSignupName;
+        signup.updatedAt = new Date().toISOString();
+        migratedSignupIds.add(signup.raidId);
       }
       this.signupSheets.set(signup.raidId, signup);
       for (const reference of signup.attendancePromptMessages) {
@@ -1553,19 +1624,23 @@ export class RaidRosterService {
             : undefined,
         );
       }
-      const channel = await guild.channels.fetch(signup.channelId);
-      if (!channel?.isTextBased()) {
-        throw new Error(`Raid signup ${signup.raidId} channel is unavailable.`);
+      if (signupNameChanged) {
+        await this.persistSignupSheet(guild, signup);
+      } else {
+        const channel = await guild.channels.fetch(signup.channelId);
+        if (!channel?.isTextBased()) {
+          throw new Error(`Raid signup ${signup.raidId} channel is unavailable.`);
+        }
+        const message = await channel.messages.fetch(signup.messageId);
+        await message.edit({
+          embeds: this.signupSheetEmbeds(
+            signup,
+            this.rosters.get(signup.rosterId)!,
+          ),
+          components: this.signupSheetComponents(signup),
+          allowedMentions: { parse: [] },
+        });
       }
-      const message = await channel.messages.fetch(signup.messageId);
-      await message.edit({
-        embeds: this.signupSheetEmbeds(
-          signup,
-          this.rosters.get(signup.rosterId)!,
-        ),
-        components: this.signupSheetComponents(signup),
-        allowedMentions: { parse: [] },
-      });
       await this.refreshRosterPresentation(
         guild,
         this.rosters.get(signup.rosterId)!,
@@ -1576,6 +1651,16 @@ export class RaidRosterService {
           signup,
           this.rosters.get(signup.rosterId)!,
         );
+      }
+    }
+    for (const request of this.signupRequests.values()) {
+      if (
+        (request.status === "pending" ||
+          request.status === "draft-accepted") &&
+        (migratedRosterIds.has(request.rosterId) ||
+          migratedSignupIds.has(request.raidId))
+      ) {
+        await this.persistSignupRequest(guild, request);
       }
     }
     return reconstructed;
@@ -1589,6 +1674,13 @@ export class RaidRosterService {
     }
     if (control.archived) {
       await control.setArchived(false, "Write Zors roster revision");
+    }
+    const expectedControlName = `Storage — ${validated.name}`.slice(0, 100);
+    if (control.name !== expectedControlName) {
+      await control.setName(
+        expectedControlName,
+        "Synchronize Zors roster storage name",
+      );
     }
     const revision = currentRevisionNumber(validated);
     const revisionMessage = await control.send({
@@ -1646,6 +1738,7 @@ export class RaidRosterService {
       components: buildRosterControls(validated),
       allowedMentions: { parse: [] },
     });
+    await this.synchronizeRosterResponseName(guild, validated);
     for (const signup of this.signupSheets.values()) {
       if (signup.rosterId !== validated.rosterId) {
         continue;

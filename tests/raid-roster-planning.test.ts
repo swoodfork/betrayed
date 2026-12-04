@@ -20,6 +20,32 @@ describe("raid roster desired state", () => {
     expect(officer?.permissions).toContain("ManageRoles");
   });
 
+  it("renames the Josh team surfaces to Canada without changing stable keys", async () => {
+    const file = await readFile(
+      path.resolve("config/test-desired-state.yaml"),
+      "utf8",
+    );
+    const desired = desiredStateSchema.parse(parse(file));
+    const role = desired.roles.find(({ key }) => key === "josh-20-team");
+    const teamCategory = desired.categories.find(
+      ({ key }) => key === "warcraft-20-teams",
+    );
+    const channel = teamCategory?.channels.find(
+      ({ key }) => key === "josh-20-team-chat",
+    );
+
+    expect(role).toMatchObject({
+      key: "josh-20-team",
+      name: "Canada 20 Team",
+      aliases: ["Josh 20 Team"],
+    });
+    expect(channel).toMatchObject({
+      key: "josh-20-team-chat",
+      name: "🗡️canada-20-team",
+      aliases: ["🗡️josh-20-team", "🔒josh-20-team"],
+    });
+  });
+
   it("keeps storage hidden and coordinator Forums read-only for staff", async () => {
     const file = await readFile(
       path.resolve("config/test-desired-state.yaml"),

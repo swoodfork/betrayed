@@ -20,6 +20,11 @@ const classEmojiIdsSchema = z.object({
   warrior: snowflake,
 });
 
+const liveNameMigrationSchema = z.object({
+  from: z.string().min(1).max(100),
+  to: z.string().min(1).max(100),
+});
+
 const guildRaidRosterSchema = z.object({
   guildId: snowflake,
   officerRoleId: snowflake,
@@ -35,12 +40,21 @@ const guildRaidRosterSchema = z.object({
 
 const raidRosterConfigSchema = z.object({
   version: z.literal(1),
+  liveNameMigrations: z.array(liveNameMigrationSchema).default([]),
   test: guildRaidRosterSchema,
   production: guildRaidRosterSchema,
 });
 
 export type RaidRosterConfig = z.infer<typeof raidRosterConfigSchema>;
 export type RaidRosterBinding = RaidRosterConfig["test"];
+export type LiveNameMigration = RaidRosterConfig["liveNameMigrations"][number];
+
+export function applyLiveNameMigrations(
+  name: string,
+  migrations: readonly LiveNameMigration[],
+): string {
+  return migrations.find((migration) => migration.from === name)?.to ?? name;
+}
 
 export function isRaidRosterBindingComplete(
   binding: RaidRosterBinding,

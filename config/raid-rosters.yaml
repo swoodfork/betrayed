@@ -1,5 +1,9 @@
 version: 1
 
+liveNameMigrations:
+  - from: Josh 20 Man Team
+    to: Canada 20 Man Team
+
 test:
   guildId: "1565530049229234268"
   officerRoleId: "1565788368997187645"

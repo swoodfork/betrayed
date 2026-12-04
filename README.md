@@ -473,6 +473,11 @@ All configured 20-player and 40-player team roles are mentionable by anyone who
 can send a message in the current channel. The desired-state planner enforces
 this setting in both Test and Production.
 
+The Canada 20 Team retains the existing Josh team role/channel IDs and internal
+binding keys. Live roster, signup, request, storage, and response projections
+replace `Josh` with `Canada` during reconstruction, while immutable historical
+revisions and archives remain unchanged.
+
 Discord does not allow a bot to place a role above its own highest role. Provisioned Guild Master and Marshal roles are ordered directly below Zors Bot. After verification, the server owner can manually move Guild Master and Marshal above Zors Bot; Guild Master remains above Marshal.
 
 Test cleanup is a separate command. A cleanup target must be ID/name-bound and proven by an apply audit to have been created by the referenced test plan. The cleanup command refuses production and requires its own exact approval hash.

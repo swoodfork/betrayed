@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseConfig } from "../src/config.js";
 import {
+  applyLiveNameMigrations,
   isRaidRosterBindingComplete,
   loadRaidRosterConfig,
 } from "../src/raid-roster-config.js";
@@ -19,6 +20,21 @@ describe("raid roster bindings", () => {
 
     const rosters = await loadRaidRosterConfig(botConfig);
 
+    expect(rosters.liveNameMigrations).toEqual([
+      { from: "Josh 20 Man Team", to: "Canada 20 Man Team" },
+    ]);
+    expect(
+      applyLiveNameMigrations(
+        "Josh 20 Man Team",
+        rosters.liveNameMigrations,
+      ),
+    ).toBe("Canada 20 Man Team");
+    expect(
+      applyLiveNameMigrations(
+        "Josh Memorial Signup",
+        rosters.liveNameMigrations,
+      ),
+    ).toBe("Josh Memorial Signup");
     expect(rosters.test).toMatchObject({
       controlForumId: "1566348442467565601",
       rosterForumId: "1566348447605329950",
