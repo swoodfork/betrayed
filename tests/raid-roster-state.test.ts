@@ -29,6 +29,7 @@ import {
   isTeamRoleAvailableForRoster,
   signupAdminContextForChannel,
   signupRequestIdFromMoveSelection,
+  unresolvedAttendanceMemberIds,
   validateRosterSizeChange,
 } from "../src/raid-rosters.js";
 import type { RaidSignupSheet } from "../src/raid-signup-state.js";
@@ -114,6 +115,30 @@ function signup(
 }
 
 describe("raid roster state", () => {
+  it("resends attendance only to unresolved Group and Bench members", () => {
+    const document = roster();
+    document.draftRevision!.assignments = [
+      assignment(memberOne, { kind: "group", group: 1, slot: 1 }),
+      assignment(memberTwo, { kind: "bench", slot: 1 }),
+      assignment("423456789012345679", { kind: "overflow" }),
+    ];
+    finalizeRoster(document, ownerId);
+    const activeSignup = signup(document, {
+      attendanceConfirmations: [
+        {
+          memberId: memberOne,
+          status: "confirmed",
+          recordedAt: "2026-11-01T01:00:00.000Z",
+          lockedAt: "2026-11-01T01:00:00.000Z",
+        },
+      ],
+    });
+
+    expect([
+      ...unresolvedAttendanceMemberIds(document, activeSignup),
+    ]).toEqual([memberTwo]);
+  });
+
   it("resolves signup administration only from its roster post or team channel", () => {
     const document = roster();
     const activeSignup = signup(document);

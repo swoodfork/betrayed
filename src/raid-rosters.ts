@@ -741,6 +741,24 @@ export function signupAdminContextForChannel(
   return roster ? { roster, signup } : null;
 }
 
+export function unresolvedAttendanceMemberIds(
+  roster: RaidRosterDocument,
+  signup: RaidSignupSheet,
+): Set<string> {
+  const responded = new Set(
+    signup.attendanceConfirmations.map(({ memberId }) => memberId),
+  );
+  return new Set(
+    roster.finalizedRevision?.assignments
+      .filter(
+        ({ memberId, placement }) =>
+          (placement.kind === "group" || placement.kind === "bench") &&
+          !responded.has(memberId),
+      )
+      .map(({ memberId }) => memberId) ?? [],
+  );
+}
+
 export function activeSignupConflictForRoster(
   signups: Iterable<RaidSignupSheet>,
   roster: RaidRosterDocument,
@@ -3077,6 +3095,7 @@ export class RaidRosterService {
           "`/zors-signup-admin restart-custom` — Archive the cycle and restart with a new date and time.",
           "`/zors-signup-admin clear` — Archive and permanently clear the active sheet after confirmation.",
           "`/zors-signup-admin bump` — Repost the current sheet, update durable links, then remove the old message.",
+          "`/zors-signup-admin resend-attendance` — Replace unresolved Group and Bench attendance prompts.",
         ].join("\n"),
         flags: MessageFlags.Ephemeral,
       });
@@ -3130,6 +3149,17 @@ export class RaidRosterService {
       }
       await interaction.editReply(
         `Bumped **${signup.name}**. All durable links now point to the replacement signup.`,
+      );
+      return;
+    }
+    if (subcommand === "resend-attendance") {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const sent = await this.resendAttendanceConfirmations(
+        guild,
+        signup.raidId,
+      );
+      await interaction.editReply(
+        `Sent ${sent} fresh attendance confirmation prompt(s) to members who have not responded.`,
       );
       return;
     }
@@ -4746,13 +4776,58 @@ export class RaidRosterService {
     }
   }
 
+  public async resendAttendanceConfirmations(
+    guild: Guild,
+    raidId: string,
+  ): Promise<number> {
+    const signup = this.signupSheets.get(raidId);
+    if (!signup || signup.guildId !== guild.id || signup.status !== "open") {
+      throw new Error("That open signup sheet is unavailable.");
+    }
+    const roster = this.rosters.get(signup.rosterId);
+    if (!roster?.finalizedRevision) {
+      throw new Error("The signup sheet's finalized roster is unavailable.");
+    }
+    const unresolvedMemberIds = unresolvedAttendanceMemberIds(roster, signup);
+    if (unresolvedMemberIds.size === 0) {
+      return 0;
+    }
+    const priorPrompts = signup.attendancePromptMessages.filter(
+      ({ memberId }) => unresolvedMemberIds.has(memberId),
+    );
+    await Promise.all(
+      priorPrompts.map((reference) => this.disableDmControl(guild, reference)),
+    );
+    await this.persistSignupSheet(guild, {
+      ...signup,
+      attendanceNotifiedMemberIds:
+        signup.attendanceNotifiedMemberIds.filter(
+          (memberId) => !unresolvedMemberIds.has(memberId),
+        ),
+      attendancePromptMessages: signup.attendancePromptMessages.filter(
+        ({ memberId }) => !unresolvedMemberIds.has(memberId),
+      ),
+      updatedAt: new Date().toISOString(),
+    });
+    const refreshed = this.signupSheets.get(raidId);
+    if (!refreshed) {
+      throw new Error("The signup sheet could not be refreshed.");
+    }
+    return this.sendAttendanceConfirmations(
+      guild,
+      refreshed,
+      roster,
+      unresolvedMemberIds,
+    );
+  }
+
   private async sendAttendanceConfirmations(
     guild: Guild,
     signup: RaidSignupSheet,
     roster: RaidRosterDocument,
     memberIds?: ReadonlySet<string>,
     approvedRequestMemberIds?: ReadonlySet<string>,
-  ): Promise<void> {
+  ): Promise<number> {
     const responded = new Set(
       signup.attendanceConfirmations.map(({ memberId }) => memberId),
     );
@@ -4766,7 +4841,7 @@ export class RaidRosterService {
           !notified.has(memberId),
       ) ?? [];
     if (assignments.length === 0) {
-      return;
+      return 0;
     }
     const teamRole = await guild.roles.fetch(roster.teamRoleId);
     if (!teamRole) {
@@ -4875,6 +4950,7 @@ export class RaidRosterService {
         updatedAt: new Date().toISOString(),
       });
     }
+    return sentMemberIds.length;
   }
 
   private async recordAttendanceConfirmation(

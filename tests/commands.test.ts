@@ -193,6 +193,7 @@ describe("Zors Bot command registration", () => {
       "restart-custom",
       "clear",
       "bump",
+      "resend-attendance",
       "help",
     ]);
     const customRestart = zorsSignupAdminCommand

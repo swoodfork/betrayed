@@ -459,6 +459,11 @@ export const zorsSignupAdminCommand = new SlashCommandBuilder()
       .setDescription("Repost the active signup and remove its old message"),
   )
   .addSubcommand((command) =>
+    command
+      .setName("resend-attendance")
+      .setDescription("Resend prompts to members who have not responded"),
+  )
+  .addSubcommand((command) =>
     command.setName("help").setDescription("Explain signup administration"),
   );
 

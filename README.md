@@ -216,7 +216,8 @@ Regular members see only **Request a Spot** on an open signup sheet. Authorized
 Officers, Marshals, Administrators, and the owner manage its lifecycle
 contextually from either the roster post or the bound team channel containing
 that roster's active sheet with `/zors-signup-admin close`,
-`restart-week`, `restart-custom`, `clear`, or `bump`. Bump posts the replacement
+`restart-week`, `restart-custom`, `clear`, `bump`, or `resend-attendance`.
+Bump posts the replacement
 first, persists its new durable message link, and only then deletes the old
 sheet without changing its cycle, requests, attendance, or status. Close preserves current requests
 and attendance responses for staff to finish processing. Every Restart writes an
@@ -230,6 +231,8 @@ Restart and Clear refuse while a request is staged in a roster Draft, requiring
 staff to Finalize or Revert first.
 Startup reconstruction recreates a missing active signup message before
 refreshing attendance controls.
+Resend Attendance disables older unresolved DM controls and sends one fresh
+prompt only to finalized Group and Bench members who have not responded.
 Zors permits only one non-cleared signup sheet in a team channel, even when
 multiple rosters reference that channel.
 Raid dates and hour pickers use fixed PST (UTC−8) throughout the year. Raid
