@@ -562,6 +562,11 @@ export function buildRosterControls(
       control("finalize", "Finalize", ButtonStyle.Success),
       control("revert", "Revert Draft", ButtonStyle.Danger),
       control("archive", "Archive", ButtonStyle.Secondary),
+      control(
+        "send-confirmation",
+        "Send Confirmation",
+        ButtonStyle.Secondary,
+      ),
     ),
   ];
 }
@@ -756,6 +761,17 @@ export function unresolvedAttendanceMemberIds(
           !responded.has(memberId),
       )
       .map(({ memberId }) => memberId) ?? [],
+  );
+}
+
+export function reconfirmableRosterAssignments(
+  roster: RaidRosterDocument,
+): RosterAssignment[] {
+  return (
+    roster.finalizedRevision?.assignments.filter(
+      ({ placement }) =>
+        placement.kind === "group" || placement.kind === "bench",
+    ) ?? []
   );
 }
 
@@ -3809,6 +3825,89 @@ export class RaidRosterService {
     return rows;
   }
 
+  private async confirmationMemberPicker(
+    roster: RaidRosterDocument,
+    guild: Guild,
+    requestedPage = 0,
+  ): Promise<
+    Array<
+      | ActionRowBuilder<StringSelectMenuBuilder>
+      | ActionRowBuilder<ButtonBuilder>
+    >
+  > {
+    const publishedRoster = {
+      ...roster,
+      status: "finalized" as const,
+      draftRevision: null,
+    };
+    const assignments = sortedAssignments(publishedRoster).filter(
+      ({ placement }) =>
+        placement.kind === "group" || placement.kind === "bench",
+    );
+    if (assignments.length === 0) {
+      throw new Error(
+        "This roster has no finalized Group or Bench members to confirm.",
+      );
+    }
+    const pageCount = Math.ceil(assignments.length / 25);
+    const page = Math.min(Math.max(requestedPage, 0), pageCount - 1);
+    const pageItems = assignments.slice(page * 25, page * 25 + 25);
+    const members = await Promise.all(
+      pageItems.map(({ memberId }) =>
+        guild.members.fetch(memberId).catch(() => null),
+      ),
+    );
+    const menu = new StringSelectMenuBuilder()
+      .setCustomId(
+        `${customIdPrefix}:reconfirm-select:${roster.rosterId}:${page}`,
+      )
+      .setPlaceholder(
+        pageCount > 1
+          ? `Raid member — page ${page + 1} of ${pageCount}`
+          : "Choose a raid member",
+      )
+      .addOptions(
+        pageItems.map((assignment, index) => ({
+          label: (
+            members[index]?.displayName ?? `Member ${assignment.memberId}`
+          ).slice(0, 100),
+          value: assignment.memberId,
+          description:
+            `${describePlacement(assignment.placement)} • ${classLabel(assignment.classKey)} / ${specLabel(assignment.classKey, assignment.specKey)}`.slice(
+              0,
+              100,
+            ),
+        })),
+      );
+    const rows: Array<
+      | ActionRowBuilder<StringSelectMenuBuilder>
+      | ActionRowBuilder<ButtonBuilder>
+    > = [
+      new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu),
+    ];
+    if (pageCount > 1) {
+      rows.push(
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId(
+              `${customIdPrefix}:reconfirm-page-prev:${roster.rosterId}:${page}`,
+            )
+            .setLabel("Previous")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(page === 0),
+          new ButtonBuilder()
+            .setCustomId(
+              `${customIdPrefix}:reconfirm-page-next:${roster.rosterId}:${page}`,
+            )
+            .setLabel("Next")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(page === pageCount - 1),
+        ),
+      );
+    }
+    return rows;
+  }
+
   private classPicker(
     session: EditSession,
   ): ActionRowBuilder<StringSelectMenuBuilder> {
@@ -4008,6 +4107,67 @@ export class RaidRosterService {
     return parts.join("\n");
   }
 
+  private async handleConfirmationPage(
+    interaction: ButtonInteraction,
+    direction: "next" | "prev",
+    rosterId: string,
+    currentPage: number,
+    binding: CompleteRaidRosterBinding,
+  ): Promise<void> {
+    await this.authorize(interaction, binding);
+    const roster = this.rosters.get(rosterId);
+    if (
+      !roster ||
+      interaction.channelId !== roster.presentationThreadId ||
+      !interaction.guild
+    ) {
+      throw new Error(
+        "This confirmation picker does not belong to the current roster post.",
+      );
+    }
+    await interaction.update({
+      content: interaction.message.content,
+      components: await this.confirmationMemberPicker(
+        roster,
+        interaction.guild,
+        currentPage + (direction === "next" ? 1 : -1),
+      ),
+    });
+  }
+
+  private async handleConfirmationSelection(
+    interaction: StringSelectMenuInteraction,
+    rosterId: string,
+    binding: CompleteRaidRosterBinding,
+  ): Promise<void> {
+    await this.authorize(interaction, binding);
+    const roster = this.rosters.get(rosterId);
+    const memberId = interaction.values[0];
+    if (
+      !roster ||
+      interaction.channelId !== roster.presentationThreadId ||
+      !interaction.guild
+    ) {
+      throw new Error(
+        "This confirmation picker does not belong to the current roster post.",
+      );
+    }
+    if (!memberId) {
+      throw new Error("Choose one raid member.");
+    }
+    await interaction.deferUpdate();
+    const result = await this.sendTargetedAttendanceConfirmation(
+      interaction.guild,
+      rosterId,
+      memberId,
+    );
+    await interaction.editReply({
+      content: `Sent <@${memberId}> a fresh attendance confirmation for **${result.signup.name}** cycle ${result.signup.cycle}.${result.clearedPreviousResponse ? " Their previous response for this cycle was cleared." : ""}`,
+      components: [],
+      allowedMentions: { parse: [] },
+    });
+  }
+
   private async handleControlButton(
     interaction: ButtonInteraction,
     action: string,
@@ -4056,6 +4216,28 @@ export class RaidRosterService {
       await interaction.editReply({
         content: `Deleted **${roster.name}** after saving its immutable archive. Team roles were preserved.`,
         components: [],
+      });
+      return;
+    }
+    if (action === "send-confirmation") {
+      const signup = [...this.signupSheets.values()].find(
+        (candidate) =>
+          candidate.rosterId === roster.rosterId &&
+          candidate.status === "open",
+      );
+      if (!signup) {
+        throw new Error(
+          "This roster does not have an open signup sheet for attendance confirmations.",
+        );
+      }
+      await interaction.reply({
+        content:
+          "Choose a finalized Group or Bench member. Their current attendance response will be cleared only after Zors sends a fresh confirmation DM.",
+        components: await this.confirmationMemberPicker(
+          roster,
+          guild,
+        ),
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -4821,12 +5003,67 @@ export class RaidRosterService {
     );
   }
 
+  private async sendTargetedAttendanceConfirmation(
+    guild: Guild,
+    rosterId: string,
+    memberId: string,
+  ): Promise<{
+    signup: RaidSignupSheet;
+    clearedPreviousResponse: boolean;
+  }> {
+    const roster = this.rosters.get(rosterId);
+    if (!roster?.finalizedRevision) {
+      throw new Error("This roster has no finalized snapshot.");
+    }
+    if (
+      !reconfirmableRosterAssignments(roster).some(
+        (assignment) => assignment.memberId === memberId,
+      )
+    ) {
+      throw new Error(
+        "Choose a finalized Group or Bench member from this roster.",
+      );
+    }
+    const signup = [...this.signupSheets.values()].find(
+      (candidate) =>
+        candidate.rosterId === rosterId && candidate.status === "open",
+    );
+    if (!signup) {
+      throw new Error(
+        "This roster does not have an open signup sheet for attendance confirmations.",
+      );
+    }
+    const clearedPreviousResponse = signup.attendanceConfirmations.some(
+      (confirmation) => confirmation.memberId === memberId,
+    );
+    const memberIds = new Set([memberId]);
+    const sent = await this.sendAttendanceConfirmations(
+      guild,
+      signup,
+      roster,
+      memberIds,
+      undefined,
+      memberIds,
+    );
+    if (sent !== 1) {
+      throw new Error(
+        "Zors could not send a fresh attendance confirmation to that member.",
+      );
+    }
+    const updated = this.signupSheets.get(signup.raidId);
+    if (!updated) {
+      throw new Error("The updated signup sheet is unavailable.");
+    }
+    return { signup: updated, clearedPreviousResponse };
+  }
+
   private async sendAttendanceConfirmations(
     guild: Guild,
     signup: RaidSignupSheet,
     roster: RaidRosterDocument,
     memberIds?: ReadonlySet<string>,
     approvedRequestMemberIds?: ReadonlySet<string>,
+    resetResponseMemberIds?: ReadonlySet<string>,
   ): Promise<number> {
     const responded = new Set(
       signup.attendanceConfirmations.map(({ memberId }) => memberId),
@@ -4837,8 +5074,10 @@ export class RaidRosterService {
         ({ memberId, placement }) =>
           (placement.kind === "group" || placement.kind === "bench") &&
           (!memberIds || memberIds.has(memberId)) &&
-          !responded.has(memberId) &&
-          !notified.has(memberId),
+          (!responded.has(memberId) ||
+            resetResponseMemberIds?.has(memberId)) &&
+          (!notified.has(memberId) ||
+            resetResponseMemberIds?.has(memberId)),
       ) ?? [];
     if (assignments.length === 0) {
       return 0;
@@ -4935,6 +5174,14 @@ export class RaidRosterService {
       const currentSignup = this.signupSheets.get(signup.raidId) ?? signup;
       await this.persistSignupSheet(guild, {
         ...currentSignup,
+        attendanceConfirmations:
+          currentSignup.attendanceConfirmations.filter(
+            ({ memberId }) =>
+              !(
+                sentMemberIds.includes(memberId) &&
+                resetResponseMemberIds?.has(memberId)
+              ),
+          ),
         attendanceNotifiedMemberIds: [
           ...new Set([
             ...currentSignup.attendanceNotifiedMemberIds,
@@ -6667,6 +6914,31 @@ export class RaidRosterService {
       await this.rejectSignupRequest(
         interaction,
         parts[3] ?? "",
+        binding,
+      );
+      return true;
+    }
+    if (
+      (parts[1] === "reconfirm-page-prev" ||
+        parts[1] === "reconfirm-page-next") &&
+      interaction.isButton()
+    ) {
+      await this.handleConfirmationPage(
+        interaction,
+        parts[1] === "reconfirm-page-next" ? "next" : "prev",
+        parts[2] ?? "",
+        Number(parts[3]),
+        binding,
+      );
+      return true;
+    }
+    if (
+      parts[1] === "reconfirm-select" &&
+      interaction.isStringSelectMenu()
+    ) {
+      await this.handleConfirmationSelection(
+        interaction,
+        parts[2] ?? "",
         binding,
       );
       return true;

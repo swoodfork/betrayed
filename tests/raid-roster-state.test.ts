@@ -27,6 +27,7 @@ import {
   isMatchingTeamRoleName,
   isTeamChannelAvailableForRoster,
   isTeamRoleAvailableForRoster,
+  reconfirmableRosterAssignments,
   signupAdminContextForChannel,
   signupRequestIdFromMoveSelection,
   unresolvedAttendanceMemberIds,
@@ -137,6 +138,20 @@ describe("raid roster state", () => {
     expect([
       ...unresolvedAttendanceMemberIds(document, activeSignup),
     ]).toEqual([memberTwo]);
+  });
+
+  it("allows targeted confirmation only for finalized Group and Bench members", () => {
+    const document = roster();
+    document.draftRevision!.assignments = [
+      assignment(memberOne, { kind: "group", group: 1, slot: 1 }),
+      assignment(memberTwo, { kind: "bench", slot: 1 }),
+      assignment("423456789012345679", { kind: "overflow" }),
+    ];
+    finalizeRoster(document, ownerId);
+
+    expect(
+      reconfirmableRosterAssignments(document).map(({ memberId }) => memberId),
+    ).toEqual([memberOne, memberTwo]);
   });
 
   it("resolves signup administration only from its roster post or team channel", () => {
@@ -797,6 +812,7 @@ describe("raid roster state", () => {
     expect(
       controls.find(({ label }) => label === "Change Class / Spec")?.style,
     ).toBe(1);
+    expect(controls.map(({ label }) => label)).toContain("Send Confirmation");
     expect(controls.map(({ label }) => label)).not.toContain("Bump");
     expect(controls.map(({ label }) => label)).not.toContain("Delete Roster");
   });

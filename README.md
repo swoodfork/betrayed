@@ -130,7 +130,11 @@ Marshals and Officers can use Zors controls but cannot manually create,
 reply to, react to, edit, delete, or manage roster/request Forum posts.
 
 Roster buttons support Add Member, Move Member, Swap Members, Change Class /
-Spec, Remove Member, Finalize, Revert Draft, and Archive. Officers may
+Spec, Remove Member, Finalize, Revert Draft, Archive, and Send Confirmation.
+Send Confirmation opens a paginated finalized Group/Bench member picker. After
+Zors successfully sends the selected member a fresh attendance DM, it clears
+that member's current-cycle response and disables their older prompt controls;
+Overflow members are excluded. Officers may
 use every operational roster control through Archive. Create, Edit, and
 permanent Delete require the owner, an Administrator, or a Marshal; Delete is
 available only through `/zors-roster delete` to prevent accidental clicks. Delete is
