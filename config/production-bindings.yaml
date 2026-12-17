@@ -7,8 +7,8 @@ guild:
 
 inventory:
   file: VERIFIED_PRODUCTION_INVENTORY.json
-  generatedAt: "2026-12-04T00:10:40.050Z"
-  sha256: "cfed89b63ddfed90db777cdf2cc6e5b7bf266ea1574d254ba22d26c6ef4361d7"
+  generatedAt: "2026-12-17T00:34:41.885Z"
+  sha256: "dfec82bec93e03ad10dbfe3c38fc0d8276ab4e5ca47bab2d33d15e71e4545946"
 
 roleBindings:
   guild-master: "705314740330561587"
@@ -30,6 +30,7 @@ roleBindings:
   qzark-20-team: "1565838658295304384"
   herc-20-team: "1565838659712979046"
   zors-bot: "1565757248792432670"
+  raid-helper: "1098778870473314407"
 
 rolePresentation:
   preserveColors: true

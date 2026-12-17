@@ -274,7 +274,7 @@ export function createDryRunPlan(
           color: role.color,
           mentionable: role.mentionable ?? false,
         });
-      } else {
+      } else if (!role.optionalIfMissing) {
         actions.push({
           action: "review-missing-role-binding",
           roleKey: role.key,
@@ -333,6 +333,32 @@ export function createDryRunPlan(
       });
     }
   }
+
+  const resolveOverwrites = (
+    overwrites: (typeof desired.permissionProfiles)[number]["overwrites"],
+  ) =>
+    overwrites
+      .filter((overwrite) => {
+        if (overwrite.roleKey === "everyone") {
+          return true;
+        }
+        const role = desired.roles.find(
+          (candidate) => candidate.key === overwrite.roleKey,
+        );
+        return (
+          desiredRoleIds.get(overwrite.roleKey) !== null ||
+          !role?.optionalIfMissing
+        );
+      })
+      .map((overwrite) => ({
+        roleKey: overwrite.roleKey,
+        roleId:
+          overwrite.roleKey === "everyone"
+            ? inventory.guild.id
+            : (desiredRoleIds.get(overwrite.roleKey) ?? null),
+        allow: overwrite.allow,
+        deny: overwrite.deny,
+      }));
 
   const currentHierarchy = hierarchyRoles
     .map((role) => {
@@ -424,15 +450,7 @@ export function createDryRunPlan(
       (candidate) => candidate.key === category.permissionProfile,
     );
     if (profile && profile.overwrites.length > 0) {
-      const overwrites = profile.overwrites.map((overwrite) => ({
-        roleKey: overwrite.roleKey,
-        roleId:
-          overwrite.roleKey === "everyone"
-            ? inventory.guild.id
-            : (desiredRoleIds.get(overwrite.roleKey) ?? null),
-        allow: overwrite.allow,
-        deny: overwrite.deny,
-      }));
+      const overwrites = resolveOverwrites(profile.overwrites);
       const hasMissingBinding = overwrites.some(
         (overwrite) =>
           overwrite.roleKey !== "everyone" &&
@@ -551,15 +569,7 @@ export function createDryRunPlan(
           channel.permissionProfile !== category.permissionProfile &&
           channelProfile.overwrites.length > 0
         ) {
-          const overwrites = channelProfile.overwrites.map((overwrite) => ({
-            roleKey: overwrite.roleKey,
-            roleId:
-              overwrite.roleKey === "everyone"
-                ? inventory.guild.id
-                : (desiredRoleIds.get(overwrite.roleKey) ?? null),
-            allow: overwrite.allow,
-            deny: overwrite.deny,
-          }));
+          const overwrites = resolveOverwrites(channelProfile.overwrites);
           const hasMissingBinding = overwrites.some(
             (overwrite) =>
               overwrite.roleKey !== "everyone" &&
@@ -644,15 +654,7 @@ export function createDryRunPlan(
         channel.permissionProfile !== category.permissionProfile &&
         channelProfile.overwrites.length > 0
       ) {
-        const overwrites = channelProfile.overwrites.map((overwrite) => ({
-          roleKey: overwrite.roleKey,
-          roleId:
-            overwrite.roleKey === "everyone"
-              ? inventory.guild.id
-              : (desiredRoleIds.get(overwrite.roleKey) ?? null),
-          allow: overwrite.allow,
-          deny: overwrite.deny,
-        }));
+        const overwrites = resolveOverwrites(channelProfile.overwrites);
         const hasMissingBinding = overwrites.some(
           (overwrite) =>
             overwrite.roleKey !== "everyone" &&

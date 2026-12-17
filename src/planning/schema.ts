@@ -27,6 +27,7 @@ const roleSchema = z.object({
   name: z.string().min(1),
   aliases: z.array(z.string().min(1)).default([]),
   createIfMissing: z.boolean(),
+  optionalIfMissing: z.boolean().default(false),
   hierarchyRank: z.number().int().nonnegative().nullable(),
   color: z
     .string()

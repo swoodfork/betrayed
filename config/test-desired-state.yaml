@@ -151,6 +151,12 @@ roles:
     createIfMissing: false
     hierarchyRank: null
     permissions: []
+  - key: raid-helper
+    name: Raid-Helper
+    createIfMissing: false
+    optionalIfMissing: true
+    hierarchyRank: null
+    permissions: []
 
 permissionProfiles:
   - key: public-read
@@ -408,6 +414,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: guild-master
         allow: [ViewChannel]
         deny: []
@@ -429,6 +438,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: zors-40-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -453,6 +465,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: tenshock-40-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -477,6 +492,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: herc-40-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -501,6 +519,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: zors-20-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -525,6 +546,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: josh-20-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -549,6 +573,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: tenshock-20-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -573,6 +600,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: qzark-20-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []
@@ -597,6 +627,9 @@ permissionProfiles:
       - roleKey: everyone
         allow: []
         deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
       - roleKey: herc-20-team
         allow: [ViewChannel, SendMessages, ReadMessageHistory]
         deny: []

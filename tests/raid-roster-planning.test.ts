@@ -191,4 +191,54 @@ describe("raid roster desired state", () => {
       });
     }
   });
+
+  it("gives an installed Raid-Helper visibility only into private team surfaces", async () => {
+    const file = await readFile(
+      path.resolve("config/test-desired-state.yaml"),
+      "utf8",
+    );
+    const desired = desiredStateSchema.parse(parse(file));
+    const teamProfileKeys = [
+      "team-section-private",
+      "zors-40-private",
+      "tenshock-40-private",
+      "herc-40-private",
+      "zors-20-private",
+      "josh-20-private",
+      "tenshock-20-private",
+      "qzark-20-private",
+      "herc-20-private",
+    ];
+    const raidHelper = desired.roles.find(
+      ({ key }) => key === "raid-helper",
+    );
+    const profilesWithRaidHelper = desired.permissionProfiles
+      .filter((profile) =>
+        profile.overwrites.some(
+          ({ roleKey }) => roleKey === "raid-helper",
+        ),
+      )
+      .map(({ key }) => key);
+
+    expect(raidHelper).toMatchObject({
+      createIfMissing: false,
+      optionalIfMissing: true,
+      permissions: [],
+    });
+    expect(profilesWithRaidHelper.sort()).toEqual(teamProfileKeys.sort());
+    for (const profileKey of teamProfileKeys) {
+      const profile = desired.permissionProfiles.find(
+        ({ key }) => key === profileKey,
+      );
+      expect(
+        profile?.overwrites.find(
+          ({ roleKey }) => roleKey === "raid-helper",
+        ),
+      ).toEqual({
+        roleKey: "raid-helper",
+        allow: ["ViewChannel"],
+        deny: [],
+      });
+    }
+  });
 });

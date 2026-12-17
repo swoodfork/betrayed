@@ -483,6 +483,12 @@ Officers can view and read message history in every private 20-player and
 40-player team channel. Team members and Marshals retain their existing write
 access; Officer visibility is read-only.
 
+When the Raid-Helper integration is installed, its managed role can view every
+private 20-player and 40-player team channel so those channels appear in its
+event destination picker. Raid-Helper retains its integration-managed posting
+permissions and receives no access to staff channels. The role is optional in
+Test because the integration is installed only in Production.
+
 All configured 20-player and 40-player team roles are mentionable by anyone who
 can send a message in the current channel. The desired-state planner enforces
 this setting in both Test and Production.

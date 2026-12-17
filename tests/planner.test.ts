@@ -354,6 +354,14 @@ describe("createDryRunPlan", () => {
           hierarchyRank: null,
           permissions: [],
         },
+        {
+          key: "raid-helper",
+          name: "Raid-Helper",
+          createIfMissing: false,
+          optionalIfMissing: true,
+          hierarchyRank: null,
+          permissions: [],
+        },
       ],
       permissionProfiles: [
         {
@@ -368,6 +376,11 @@ describe("createDryRunPlan", () => {
             },
             {
               roleKey: "zors-bot",
+              allow: ["ViewChannel"],
+              deny: [],
+            },
+            {
+              roleKey: "raid-helper",
               allow: ["ViewChannel"],
               deny: [],
             },
@@ -474,6 +487,23 @@ describe("createDryRunPlan", () => {
         profileKey: "leader-private",
       }),
     );
+    expect(plan.actions).not.toContainEqual(
+      expect.objectContaining({
+        action: "review-missing-role-binding",
+        roleKey: "raid-helper",
+      }),
+    );
+    const categoryOverwriteAction = plan.actions.find(
+      (action) =>
+        action.action === "ensure-category-overwrites" &&
+        action.categoryKey === "staff",
+    );
+    expect(categoryOverwriteAction).toBeDefined();
+    if (categoryOverwriteAction?.action === "ensure-category-overwrites") {
+      expect(categoryOverwriteAction.overwrites).not.toContainEqual(
+        expect.objectContaining({ roleKey: "raid-helper" }),
+      );
+    }
   });
 
   it("plans role colors and one deterministic hierarchy reorder", () => {
