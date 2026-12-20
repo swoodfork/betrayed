@@ -6,6 +6,7 @@ import {
   canRecordInitialAttendance,
   pstDateHour,
   raidSignupSheetSchema,
+  reopenSignupSheet,
   resetSignupAttendanceForMembers,
   shiftSignupSevenDays,
 } from "../src/raid-signup-state.js";
@@ -66,6 +67,41 @@ describe("raid signup sheet state", () => {
     expect(restarted.endAt).toBe("2026-11-09T06:00:00.000Z");
     expect(restarted.attendanceConfirmations).toEqual([]);
     expect(restarted.attendanceNotifiedMemberIds).toEqual([]);
+  });
+
+  it("reopens a closed sheet without changing its current cycle progress", () => {
+    const closed = {
+      ...signup,
+      attendanceConfirmations: [
+        {
+          memberId: signup.createdBy,
+          status: "confirmed" as const,
+          recordedAt: signup.createdAt,
+        },
+      ],
+      attendanceNotifiedMemberIds: [signup.createdBy],
+      attendancePromptMessages: [
+        {
+          memberId: signup.createdBy,
+          channelId: signup.channelId,
+          messageId: signup.messageId,
+        },
+      ],
+    };
+    const reopened = reopenSignupSheet(closed);
+
+    expect(reopened).toEqual({
+      ...closed,
+      status: "open",
+      updatedAt: reopened.updatedAt,
+    });
+    expect(reopened.updatedAt).not.toBe(closed.updatedAt);
+    expect(() => reopenSignupSheet(reopened)).toThrow(
+      "Only a closed signup sheet",
+    );
+    expect(() =>
+      reopenSignupSheet({ ...closed, status: "cleared" }),
+    ).toThrow("Only a closed signup sheet");
   });
 
   it("loads existing signup sheets with no attendance records", () => {

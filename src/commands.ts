@@ -419,6 +419,11 @@ export const zorsSignupAdminCommand = new SlashCommandBuilder()
   )
   .addSubcommand((command) =>
     command
+      .setName("reopen")
+      .setDescription("Reopen the same signup without clearing its progress"),
+  )
+  .addSubcommand((command) =>
+    command
       .setName("restart-week")
       .setDescription("Archive and restart the signup exactly one week later"),
   )

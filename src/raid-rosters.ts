@@ -75,6 +75,7 @@ import {
   canRecordInitialAttendance,
   pstDateHour,
   raidSignupSheetSchema,
+  reopenSignupSheet,
   resetSignupAttendanceForMembers,
   shiftSignupSevenDays,
   type RaidSignupSheet,
@@ -3107,6 +3108,7 @@ export class RaidRosterService {
           "**Zors signup administration**",
           "Run these commands inside the roster's `📋raid-rosters` post or the team channel containing its active signup sheet.",
           "`/zors-signup-admin close` — Close the active sheet while preserving requests and attendance.",
+          "`/zors-signup-admin reopen` — Reopen the same cycle without changing its schedule, requests, or attendance.",
           "`/zors-signup-admin restart-week` — Archive the cycle and restart exactly one week later.",
           "`/zors-signup-admin restart-custom` — Archive the cycle and restart with a new date and time.",
           "`/zors-signup-admin clear` — Archive and permanently clear the active sheet after confirmation.",
@@ -3191,6 +3193,14 @@ export class RaidRosterService {
       });
       await interaction.editReply(
         "Closed the signup. Existing requests and attendance responses were preserved.",
+      );
+      return;
+    }
+    if (subcommand === "reopen") {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      await this.persistSignupSheet(guild, reopenSignupSheet(signup));
+      await interaction.editReply(
+        "Reopened the signup. Its cycle, schedule, requests, attendance responses, and prompts were preserved.",
       );
       return;
     }

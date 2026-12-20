@@ -135,6 +135,19 @@ export function shiftSignupSevenDays(
   });
 }
 
+export function reopenSignupSheet(
+  signup: RaidSignupSheet,
+): RaidSignupSheet {
+  if (signup.status !== "closed") {
+    throw new Error("Only a closed signup sheet can be reopened.");
+  }
+  return raidSignupSheetSchema.parse({
+    ...signup,
+    status: "open",
+    updatedAt: new Date().toISOString(),
+  });
+}
+
 export function resetSignupAttendanceForMembers(
   signup: RaidSignupSheet,
   memberIds: ReadonlySet<string>,

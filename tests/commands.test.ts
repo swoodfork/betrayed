@@ -189,6 +189,7 @@ describe("Zors Bot command registration", () => {
     );
     expect(zorsSignupAdminCommand.toJSON().options?.map(({ name }) => name)).toEqual([
       "close",
+      "reopen",
       "restart-week",
       "restart-custom",
       "clear",
