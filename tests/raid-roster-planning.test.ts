@@ -271,6 +271,11 @@ describe("raid roster desired state", () => {
     expect(profile?.overwrites).toEqual(
       expect.arrayContaining([
         {
+          roleKey: "everyone",
+          allow: ["ViewChannel", "ReadMessageHistory"],
+          deny: ["SendMessages"],
+        },
+        {
           roleKey: "carons-choir-20-team",
           allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"],
           deny: [],

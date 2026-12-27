@@ -656,11 +656,11 @@ permissionProfiles:
         allow: [ViewChannel]
         deny: []
   - key: carons-choir-20-private
-    description: Caron's Choir 20 Team channel access.
+    description: Caron's Choir signup is publicly readable while the team forms.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
