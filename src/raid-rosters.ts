@@ -5262,12 +5262,14 @@ export class RaidRosterService {
       return;
     }
     const responseKey = `${raidId}:${cycle}:${memberId}`;
+    const startedAt = Date.now();
     if (this.pendingAttendanceResponses.has(responseKey)) {
       await interaction.deferUpdate();
       return;
     }
     this.pendingAttendanceResponses.add(responseKey);
     try {
+      await interaction.deferUpdate();
       const currentSignup = this.signupSheets.get(raidId);
       if (
         !currentSignup ||
@@ -5303,7 +5305,7 @@ export class RaidRosterService {
           ),
         updatedAt: now,
       });
-      await interaction.update({
+      await interaction.editReply({
         content: "✅ Your Attendance is Confirmed.",
         embeds: interaction.message.embeds,
         components: [],
@@ -5314,6 +5316,15 @@ export class RaidRosterService {
         raidId,
         memberId,
       );
+      console.info(
+        `Recorded confirmed raid attendance for ${memberId} in raid ${raidId} cycle ${cycle} after ${Date.now() - startedAt}ms.`,
+      );
+    } catch (error) {
+      console.error(
+        `Could not record confirmed raid attendance for ${memberId} in raid ${raidId} cycle ${cycle}; interaction acknowledged=${interaction.deferred || interaction.replied}.`,
+        error,
+      );
+      throw error;
     } finally {
       this.pendingAttendanceResponses.delete(responseKey);
     }
@@ -5367,8 +5378,8 @@ export class RaidRosterService {
           ]
         : [],
     };
-    if (interaction.isModalSubmit()) {
-      await interaction.update(update);
+    if (interaction.deferred || interaction.replied) {
+      await interaction.editReply(update);
     } else {
       await interaction.update(update);
     }
@@ -5408,12 +5419,14 @@ export class RaidRosterService {
       throw new Error("This attendance confirmation is stale.");
     }
     const responseKey = `${raidId}:${cycle}:${memberId}`;
+    const startedAt = Date.now();
     if (this.pendingAttendanceResponses.has(responseKey)) {
       await interaction.deferUpdate();
       return;
     }
     this.pendingAttendanceResponses.add(responseKey);
     try {
+      await interaction.deferUpdate();
       const signup = this.signupSheets.get(raidId);
       const allowed =
         signup &&
@@ -5472,16 +5485,7 @@ export class RaidRosterService {
             : signup.attendancePromptMessages,
         updatedAt: new Date().toISOString(),
       });
-      await this.sendAttendanceCoordinatorUpdate(
-        guild,
-        signup,
-        roster,
-        assignment,
-        response,
-        reason,
-        false,
-      );
-      await interaction.update({
+      await interaction.editReply({
         content:
           response === "tentative"
             ? "🟡 Your Attendance is Tentative. Officers received your explanation.\n\nWhen your plans are final, reopen this direct message and press one of the buttons below."
@@ -5491,6 +5495,22 @@ export class RaidRosterService {
           buildAttendanceFollowupControls(signup, memberId, response),
         ],
       });
+      try {
+        await this.sendAttendanceCoordinatorUpdate(
+          guild,
+          signup,
+          roster,
+          assignment,
+          response,
+          reason,
+          false,
+        );
+      } catch (error) {
+        console.error(
+          `Recorded ${response} raid attendance for ${memberId} in raid ${raidId} cycle ${cycle}, but could not alert Officers.`,
+          error,
+        );
+      }
       await this.disableAttendanceControlsInChannel(
         guild,
         interaction.channelId,
@@ -5498,6 +5518,15 @@ export class RaidRosterService {
         memberId,
         interaction.message.id,
       );
+      console.info(
+        `Recorded ${response} raid attendance for ${memberId} in raid ${raidId} cycle ${cycle} after ${Date.now() - startedAt}ms.`,
+      );
+    } catch (error) {
+      console.error(
+        `Could not record ${response} raid attendance for ${memberId} in raid ${raidId} cycle ${cycle}; interaction acknowledged=${interaction.deferred || interaction.replied}.`,
+        error,
+      );
+      throw error;
     } finally {
       this.pendingAttendanceResponses.delete(responseKey);
     }
@@ -5593,12 +5622,14 @@ export class RaidRosterService {
       return;
     }
     const responseKey = `${raidId}:${cycle}:${memberId}`;
+    const startedAt = Date.now();
     if (this.pendingAttendanceResponses.has(responseKey)) {
       await interaction.deferUpdate();
       return;
     }
     this.pendingAttendanceResponses.add(responseKey);
     try {
+      await interaction.deferUpdate();
       const currentSignup = this.signupSheets.get(raidId);
       if (
         !currentSignup ||
@@ -5662,16 +5693,7 @@ export class RaidRosterService {
           ),
         updatedAt: now,
       });
-      await this.sendAttendanceCoordinatorUpdate(
-        guild,
-        currentSignup,
-        roster,
-        assignment,
-        nextStatus,
-        updateReason,
-        true,
-      );
-      await interaction.update({
+      await interaction.editReply({
         content:
           nextStatus === "confirmed"
             ? "✅ Your Attendance is Confirmed. The officer core was alerted."
@@ -5679,12 +5701,37 @@ export class RaidRosterService {
         embeds: [],
         components: [],
       });
+      try {
+        await this.sendAttendanceCoordinatorUpdate(
+          guild,
+          currentSignup,
+          roster,
+          assignment,
+          nextStatus,
+          updateReason,
+          true,
+        );
+      } catch (error) {
+        console.error(
+          `Recorded ${nextStatus} raid attendance follow-up for ${memberId} in raid ${raidId} cycle ${cycle}, but could not alert Officers.`,
+          error,
+        );
+      }
       await this.disableAttendanceControlsInChannel(
         guild,
         interaction.channelId,
         raidId,
         memberId,
       );
+      console.info(
+        `Recorded ${nextStatus} raid attendance follow-up for ${memberId} in raid ${raidId} cycle ${cycle} after ${Date.now() - startedAt}ms.`,
+      );
+    } catch (error) {
+      console.error(
+        `Could not record raid attendance follow-up for ${memberId} in raid ${raidId} cycle ${cycle}; interaction acknowledged=${interaction.deferred || interaction.replied}.`,
+        error,
+      );
+      throw error;
     } finally {
       this.pendingAttendanceResponses.delete(responseKey);
     }
