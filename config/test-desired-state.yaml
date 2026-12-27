@@ -73,20 +73,20 @@ roles:
   - key: runescaper
     name: RuneScaper
     createIfMissing: true
-    hierarchyRank: 15
+    hierarchyRank: 16
     color: "#369876"
     permissions: []
   - key: controversial
     name: Controversial
     createIfMissing: true
-    hierarchyRank: 16
+    hierarchyRank: 17
     color: "#000000"
     permissions: []
   - key: nsfw
     name: Mature
     aliases: [NSFW]
     createIfMissing: true
-    hierarchyRank: 17
+    hierarchyRank: 18
     color: "#000000"
     permissions: []
   - key: zors-40-team
@@ -144,6 +144,13 @@ roles:
     createIfMissing: true
     hierarchyRank: 14
     color: "#B7950B"
+    mentionable: true
+    permissions: []
+  - key: carons-choir-20-team
+    name: "Caron's Choir 20 Team"
+    createIfMissing: true
+    hierarchyRank: 15
+    color: "#9B59B6"
     mentionable: true
     permissions: []
   - key: zors-bot
@@ -648,6 +655,33 @@ permissionProfiles:
       - roleKey: zors-bot
         allow: [ViewChannel]
         deny: []
+  - key: carons-choir-20-private
+    description: Caron's Choir 20 Team channel access.
+    overwrites:
+      - roleKey: everyone
+        allow: []
+        deny: [ViewChannel]
+      - roleKey: raid-helper
+        allow: [ViewChannel]
+        deny: []
+      - roleKey: carons-choir-20-team
+        allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: guild-master
+        allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: discord-admin
+        allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: officer
+        allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
+      - roleKey: raid-coordinator
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: []
+      - roleKey: zors-bot
+        allow: [ViewChannel]
+        deny: []
 
 categories:
   - key: start-here
@@ -907,6 +941,12 @@ categories:
         aliases: ["🔒herc-20-team"]
         type: text
         permissionProfile: herc-20-private
+        preserveHistory: false
+      - key: carons-choir-20-team-chat
+        name: "🗡️carons-choir-20-team"
+        aliases: []
+        type: text
+        permissionProfile: carons-choir-20-private
         preserveHistory: false
 
   - key: runescape

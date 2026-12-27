@@ -7,8 +7,8 @@ guild:
 
 inventory:
   file: VERIFIED_PRODUCTION_INVENTORY.json
-  generatedAt: "2026-12-17T00:34:41.885Z"
-  sha256: "dfec82bec93e03ad10dbfe3c38fc0d8276ab4e5ca47bab2d33d15e71e4545946"
+  generatedAt: "2026-12-27T16:14:59.933Z"
+  sha256: "a9da1b58e82da176eb4b5d461c2abb16ca4e95b7fb4604c62b3bdf6a8389b5dd"
 
 roleBindings:
   guild-master: "705314740330561587"
@@ -29,6 +29,7 @@ roleBindings:
   tenshock-20-team: "1565838657401921719"
   qzark-20-team: "1565838658295304384"
   herc-20-team: "1565838659712979046"
+  carons-choir-20-team: "1586779334700441682"
   zors-bot: "1565757248792432670"
   raid-helper: "1098778870473314407"
 
@@ -109,6 +110,7 @@ channelBindings:
   tenshock-20-team-chat: "1180938777720533073"
   qzark-20-team-chat: "1459232728389255345"
   herc-20-team-chat: "1565838723814522984"
+  carons-choir-20-team-chat: "1586779336365838346"
   runescape-discussion: "1398071183513096193"
   runescape-memes: "1398070043043958885"
   runescape-drops: "1413945726286954658"

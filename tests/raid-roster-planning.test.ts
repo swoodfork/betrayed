@@ -162,6 +162,7 @@ describe("raid roster desired state", () => {
       "tenshock-20-private",
       "qzark-20-private",
       "herc-20-private",
+      "carons-choir-20-private",
     ];
     const teamSection = desired.permissionProfiles.find(
       ({ key }) => key === "team-section-private",
@@ -208,6 +209,7 @@ describe("raid roster desired state", () => {
       "tenshock-20-private",
       "qzark-20-private",
       "herc-20-private",
+      "carons-choir-20-private",
     ];
     const raidHelper = desired.roles.find(
       ({ key }) => key === "raid-helper",
@@ -240,5 +242,44 @@ describe("raid roster desired state", () => {
         deny: [],
       });
     }
+  });
+
+  it("defines Caron's Choir as a selectable private 20-player team", async () => {
+    const file = await readFile(
+      path.resolve("config/test-desired-state.yaml"),
+      "utf8",
+    );
+    const desired = desiredStateSchema.parse(parse(file));
+    const role = desired.roles.find(
+      ({ key }) => key === "carons-choir-20-team",
+    );
+    const profile = desired.permissionProfiles.find(
+      ({ key }) => key === "carons-choir-20-private",
+    );
+    const category = desired.categories.find(
+      ({ key }) => key === "warcraft-20-teams",
+    );
+    const channel = category?.channels.find(
+      ({ key }) => key === "carons-choir-20-team-chat",
+    );
+
+    expect(role).toMatchObject({
+      name: "Caron's Choir 20 Team",
+      createIfMissing: true,
+      mentionable: true,
+    });
+    expect(profile?.overwrites).toEqual(
+      expect.arrayContaining([
+        {
+          roleKey: "carons-choir-20-team",
+          allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"],
+          deny: [],
+        },
+      ]),
+    );
+    expect(channel).toMatchObject({
+      name: "🗡️carons-choir-20-team",
+      permissionProfile: "carons-choir-20-private",
+    });
   });
 });

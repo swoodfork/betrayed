@@ -587,6 +587,7 @@ describe("raid roster state", () => {
 
   it("limits selectable team roles to matching 20 Team or 40 Team names", () => {
     expect(isMatchingTeamRoleName("Zors 20 Team", 20)).toBe(true);
+    expect(isMatchingTeamRoleName("Caron's Choir 20 Team", 20)).toBe(true);
     expect(isMatchingTeamRoleName("Herc 40 Team", 40)).toBe(true);
     expect(isMatchingTeamRoleName("Zors 40 Team", 20)).toBe(false);
     expect(isMatchingTeamRoleName("Officer", 20)).toBe(false);

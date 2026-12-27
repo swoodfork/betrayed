@@ -495,6 +495,10 @@ All configured 20-player and 40-player team roles are mentionable by anyone who
 can send a message in the current channel. The desired-state planner enforces
 this setting in both Test and Production.
 
+The configured 20-player teams include Caron's Choir. Its Discord role keeps
+the apostrophe as **Caron's Choir 20 Team**, while its text channel uses the
+Discord-safe normalized name `🗡️carons-choir-20-team`.
+
 The Canada 20 Team retains the existing Josh team role/channel IDs and internal
 binding keys. Live roster, signup, request, storage, and response projections
 replace `Josh` with `Canada` during reconstruction, while immutable historical
