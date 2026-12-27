@@ -147,7 +147,7 @@ describe("raid roster desired state", () => {
     );
   });
 
-  it("gives Officers read-only visibility into every team channel", async () => {
+  it("makes standard team channels publicly readable but not publicly writable", async () => {
     const file = await readFile(
       path.resolve("config/test-desired-state.yaml"),
       "utf8",
@@ -164,10 +164,20 @@ describe("raid roster desired state", () => {
       "herc-20-private",
       "carons-choir-20-private",
     ];
+    const readOnlyProfileKeys = teamProfileKeys.filter(
+      (key) => key !== "carons-choir-20-private",
+    );
     const teamSection = desired.permissionProfiles.find(
       ({ key }) => key === "team-section-private",
     );
 
+    expect(
+      teamSection?.overwrites.find(({ roleKey }) => roleKey === "everyone"),
+    ).toEqual({
+      roleKey: "everyone",
+      allow: ["ViewChannel", "ReadMessageHistory"],
+      deny: ["SendMessages"],
+    });
     expect(
       teamSection?.overwrites.find(
         ({ roleKey }) => roleKey === "raid-coordinator",
@@ -191,9 +201,21 @@ describe("raid roster desired state", () => {
         deny: [],
       });
     }
+    for (const profileKey of readOnlyProfileKeys) {
+      const profile = desired.permissionProfiles.find(
+        ({ key }) => key === profileKey,
+      );
+      expect(
+        profile?.overwrites.find(({ roleKey }) => roleKey === "everyone"),
+      ).toEqual({
+        roleKey: "everyone",
+        allow: ["ViewChannel", "ReadMessageHistory"],
+        deny: ["SendMessages"],
+      });
+    }
   });
 
-  it("gives an installed Raid-Helper visibility only into private team surfaces", async () => {
+  it("gives an installed Raid-Helper visibility only into team surfaces", async () => {
     const file = await readFile(
       path.resolve("config/test-desired-state.yaml"),
       "utf8",
@@ -272,8 +294,8 @@ describe("raid roster desired state", () => {
       expect.arrayContaining([
         {
           roleKey: "everyone",
-          allow: ["ViewChannel", "ReadMessageHistory"],
-          deny: ["SendMessages"],
+          allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"],
+          deny: [],
         },
         {
           roleKey: "carons-choir-20-team",

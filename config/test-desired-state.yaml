@@ -416,11 +416,11 @@ permissionProfiles:
         allow: [ViewChannel]
         deny: []
   - key: team-section-private
-    description: Team section is hidden by default while staff retain visibility.
+    description: Team sections are publicly readable while posting remains restricted.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -443,8 +443,8 @@ permissionProfiles:
     description: Zors 40 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -470,8 +470,8 @@ permissionProfiles:
     description: Tenshock 40 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -497,8 +497,8 @@ permissionProfiles:
     description: Herc 40 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -524,8 +524,8 @@ permissionProfiles:
     description: Zors 20 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -551,8 +551,8 @@ permissionProfiles:
     description: Canada 20 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -578,8 +578,8 @@ permissionProfiles:
     description: Tenshock 20 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -605,8 +605,8 @@ permissionProfiles:
     description: Qzark 20 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -632,8 +632,8 @@ permissionProfiles:
     description: Herc 20 Team channel access.
     overwrites:
       - roleKey: everyone
-        allow: []
-        deny: [ViewChannel]
+        allow: [ViewChannel, ReadMessageHistory]
+        deny: [SendMessages]
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []
@@ -656,11 +656,11 @@ permissionProfiles:
         allow: [ViewChannel]
         deny: []
   - key: carons-choir-20-private
-    description: Caron's Choir signup is publicly readable while the team forms.
+    description: Caron's Choir is publicly writable while the new team forms.
     overwrites:
       - roleKey: everyone
-        allow: [ViewChannel, ReadMessageHistory]
-        deny: [SendMessages]
+        allow: [ViewChannel, SendMessages, ReadMessageHistory]
+        deny: []
       - roleKey: raid-helper
         allow: [ViewChannel]
         deny: []

@@ -481,12 +481,12 @@ hierarchy limits them to assigning and managing roles below Officer, including
 the configured 20-player and 40-player team roles; Marshal and higher roles
 remain protected.
 
-Officers can view and read message history in every private 20-player and
-40-player team channel. Team members and Marshals retain their existing write
-access; Officer visibility is read-only.
+Officers can view and read message history in every 20-player and 40-player
+team channel. Team members and Marshals retain their existing write access;
+Officer visibility is read-only.
 
 When the Raid-Helper integration is installed, its managed role can view every
-private 20-player and 40-player team channel so those channels appear in its
+20-player and 40-player team channel so those channels appear in its
 event destination picker. Raid-Helper retains its integration-managed posting
 permissions and receives no access to staff channels. The role is optional in
 Test because the integration is installed only in Production.
@@ -497,9 +497,12 @@ this setting in both Test and Production.
 
 The configured 20-player teams include Caron's Choir. Its Discord role keeps
 the apostrophe as **Caron's Choir 20 Team**, while its text channel uses the
-Discord-safe normalized name `🗡️carons-choir-20-team`. While the new team is
-forming, that signup channel is publicly visible and readable, but regular
-members cannot post messages there. Other team channels remain private.
+Discord-safe normalized name `🗡️carons-choir-20-team`.
+
+All configured 20-player and 40-player team channels are publicly visible and
+readable. Public message posting is denied unless a member holds that channel's
+team role. Existing staff and bot access remains unchanged. While Caron's Choir
+is forming, its channel is the temporary exception and everyone may post there.
 
 The Canada 20 Team retains the existing Josh team role/channel IDs and internal
 binding keys. Live roster, signup, request, storage, and response projections
