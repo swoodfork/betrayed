@@ -34,6 +34,8 @@ export const raidAvailabilityOptions = [
   ["tuesday", "Tuesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
   ["wednesday", "Wednesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
   ["thursday", "Thursday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
+  ["friday", "Friday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
+  ["saturday", "Saturday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
   ["sunday", "Sunday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
 ] as const;
 

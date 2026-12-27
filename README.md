@@ -322,6 +322,9 @@ completed submission creates a self-contained Forum starter embed with all
 answers, the Discord user ID, and timestamp. There are no decision buttons or
 review statuses.
 
+Raid availability covers every day from Monday through Sunday. Each day uses
+the same 6–9 PM Pacific / 9 PM–12 AM Eastern time window.
+
 On restart, Zors restores the application panel and reads active and archived
 Forum starter messages to reconstruct the number of stored applications. No
 SQLite or external database is used. The exact questions are documented in

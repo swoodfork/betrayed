@@ -36,6 +36,8 @@ followed by one Discord modal with four required written answers.
    - Tuesday
    - Wednesday
    - Thursday
+   - Friday
+   - Saturday
    - Sunday
 7. Likelihood of missing raid
    - Very likely
