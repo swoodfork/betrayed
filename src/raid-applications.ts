@@ -30,13 +30,13 @@ const applicationEmbedTitle = "Betrayed Raid Application";
 const draftLifetimeMs = 30 * 60 * 1_000;
 
 export const raidAvailabilityOptions = [
-  ["monday", "Monday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["tuesday", "Tuesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["wednesday", "Wednesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["thursday", "Thursday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["friday", "Friday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["saturday", "Saturday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
-  ["sunday", "Sunday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST"],
+  ["monday", "Monday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["tuesday", "Tuesday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["wednesday", "Wednesday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["thursday", "Thursday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["friday", "Friday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["saturday", "Saturday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
+  ["sunday", "Sunday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST"],
 ] as const;
 
 const emergencyOptions = [

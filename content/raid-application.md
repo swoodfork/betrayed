@@ -31,7 +31,7 @@ followed by one Discord modal with four required written answers.
    - I can do it rarely for the team
    - I prefer my main spec but will play what is needed for the team
    - I do not care what spec I play and will play whatever
-6. Select every day you can raid from 6–9 PM Pacific:
+6. Select every day you can raid from 6–10 PM Pacific:
    - Monday
    - Tuesday
    - Wednesday

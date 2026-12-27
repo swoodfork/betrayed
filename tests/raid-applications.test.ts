@@ -46,13 +46,13 @@ describe("raid application Discord storage", () => {
 
   it("presents raid availability in PST and EST", () => {
     expect(raidAvailabilityOptions.map(([, label]) => label)).toEqual([
-      "Monday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Tuesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Wednesday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Thursday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Friday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Saturday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
-      "Sunday — 6 PM PST / 9 PM EST to 9 PM PST / 12 AM EST",
+      "Monday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Tuesday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Wednesday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Thursday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Friday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Saturday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
+      "Sunday — 6 PM PST / 9 PM EST to 10 PM PST / 1 AM EST",
     ]);
   });
 
