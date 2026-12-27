@@ -147,7 +147,7 @@ describe("raid roster desired state", () => {
     );
   });
 
-  it("makes standard team channels publicly readable but not publicly writable", async () => {
+  it("makes every team channel public to all Discord members", async () => {
     const file = await readFile(
       path.resolve("config/test-desired-state.yaml"),
       "utf8",
@@ -164,9 +164,6 @@ describe("raid roster desired state", () => {
       "herc-20-private",
       "carons-choir-20-private",
     ];
-    const readOnlyProfileKeys = teamProfileKeys.filter(
-      (key) => key !== "carons-choir-20-private",
-    );
     const teamSection = desired.permissionProfiles.find(
       ({ key }) => key === "team-section-private",
     );
@@ -175,8 +172,8 @@ describe("raid roster desired state", () => {
       teamSection?.overwrites.find(({ roleKey }) => roleKey === "everyone"),
     ).toEqual({
       roleKey: "everyone",
-      allow: ["ViewChannel", "ReadMessageHistory"],
-      deny: ["SendMessages"],
+      allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"],
+      deny: [],
     });
     expect(
       teamSection?.overwrites.find(
@@ -192,6 +189,13 @@ describe("raid roster desired state", () => {
         ({ key }) => key === profileKey,
       );
       expect(
+        profile?.overwrites.find(({ roleKey }) => roleKey === "everyone"),
+      ).toEqual({
+        roleKey: "everyone",
+        allow: ["ViewChannel", "SendMessages", "ReadMessageHistory"],
+        deny: [],
+      });
+      expect(
         profile?.overwrites.find(
           ({ roleKey }) => roleKey === "raid-coordinator",
         ),
@@ -199,18 +203,6 @@ describe("raid roster desired state", () => {
         roleKey: "raid-coordinator",
         allow: ["ViewChannel", "ReadMessageHistory"],
         deny: [],
-      });
-    }
-    for (const profileKey of readOnlyProfileKeys) {
-      const profile = desired.permissionProfiles.find(
-        ({ key }) => key === profileKey,
-      );
-      expect(
-        profile?.overwrites.find(({ roleKey }) => roleKey === "everyone"),
-      ).toEqual({
-        roleKey: "everyone",
-        allow: ["ViewChannel", "ReadMessageHistory"],
-        deny: ["SendMessages"],
       });
     }
   });

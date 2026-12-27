@@ -502,10 +502,10 @@ The configured 20-player teams include Caron's Choir. Its Discord role keeps
 the apostrophe as **Caron's Choir 20 Team**, while its text channel uses the
 Discord-safe normalized name `🗡️carons-choir-20-team`.
 
-All configured 20-player and 40-player team channels are publicly visible and
-readable. Public message posting is denied unless a member holds that channel's
-team role. Existing staff and bot access remains unchanged. While Caron's Choir
-is forming, its channel is the temporary exception and everyone may post there.
+All configured 20-player and 40-player team channels are public to Discord
+members. Everyone can view, read, and post in them without holding a team role.
+Team roles remain mentionable and continue to identify roster membership;
+existing staff and bot access remains unchanged.
 
 The Canada 20 Team retains the existing Josh team role/channel IDs and internal
 binding keys. Live roster, signup, request, storage, and response projections
