@@ -3154,6 +3154,15 @@ export class RaidRosterService {
           .addComponents(
             new ActionRowBuilder<TextInputBuilder>().addComponents(
               new TextInputBuilder()
+                .setCustomId("headline")
+                .setLabel("Headline")
+                .setPlaceholder("Important raid update")
+                .setStyle(TextInputStyle.Short)
+                .setMaxLength(256)
+                .setRequired(true),
+            ),
+            new ActionRowBuilder<TextInputBuilder>().addComponents(
+              new TextInputBuilder()
                 .setCustomId("message")
                 .setLabel("Message for Group and Bench members")
                 .setPlaceholder(
@@ -3356,6 +3365,12 @@ export class RaidRosterService {
         "This roster has no finalized Group or Bench members to message.",
       );
     }
+    const headline = interaction.fields
+      .getTextInputValue("headline")
+      .trim();
+    if (!headline) {
+      throw new Error("Enter a headline for the roster message.");
+    }
     const messageText = interaction.fields
       .getTextInputValue("message")
       .trim();
@@ -3388,7 +3403,8 @@ export class RaidRosterService {
             {
               embeds: [
                 new EmbedBuilder()
-                  .setTitle(`Raid Team Message — ${roster.name}`)
+                  .setAuthor({ name: roster.name })
+                  .setTitle(headline)
                   .setColor(0x5865f2)
                   .setDescription(messageText)
                   .addFields(

@@ -237,10 +237,11 @@ all restart controls. A new sheet can then be created from the roster post.
 Restart and Clear refuse while a request is staged in a roster Draft, requiring
 staff to Finalize or Revert first.
 
-`/zors-signup-admin message-roster` opens a private 4,000-character message
-form in the contextual roster post or signup team channel. Officers, Marshals,
-Administrators, and the owner can send Markdown and clickable external links
-through Zors to every member in the finalized Group and Bench assignments;
+`/zors-signup-admin message-roster` opens a private form with a required
+headline and a 4,000-character message in the contextual roster post or signup
+team channel. The headline is displayed as the larger embed title. Officers,
+Marshals, Administrators, and the owner can send Markdown and clickable external
+links through Zors to every member in the finalized Group and Bench assignments;
 Overflow is excluded. The command invocation is recorded in
 `📜zors-command-log`, and every successful or failed DM delivery is recorded in
 the Marshal-only `📜bot-message-log` without copying the custom message body.
