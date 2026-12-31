@@ -851,6 +851,7 @@ export class RaidRosterService {
   private readonly pendingSignupCreations = new Set<string>();
   private readonly pendingSignupSubmissions = new Set<string>();
   private readonly pendingAttendanceResponses = new Set<string>();
+  private readonly pendingRosterAnnouncements = new Set<string>();
   private readonly pendingRosterDisputes = new Set<string>();
   private readonly archivedSignupCycles = new Set<string>();
   private readonly archivedDeletedRosters = new Set<string>();
@@ -3114,6 +3115,7 @@ export class RaidRosterService {
           "`/zors-signup-admin clear` — Archive and permanently clear the active sheet after confirmation.",
           "`/zors-signup-admin bump` — Repost the current sheet, update durable links, then remove the old message.",
           "`/zors-signup-admin resend-attendance` — Replace unresolved Group and Bench attendance prompts.",
+          "`/zors-signup-admin message-roster` — Send a custom DM to every finalized Group and Bench member.",
         ].join("\n"),
         flags: MessageFlags.Ephemeral,
       });
@@ -3137,6 +3139,34 @@ export class RaidRosterService {
       );
     }
     const { roster, signup } = context;
+    if (subcommand === "message-roster") {
+      if (reconfirmableRosterAssignments(roster).length === 0) {
+        throw new Error(
+          "This roster has no finalized Group or Bench members to message.",
+        );
+      }
+      await interaction.showModal(
+        new ModalBuilder()
+          .setCustomId(
+            `${customIdPrefix}:raid-message:${signup.raidId}:${signup.cycle}`,
+          )
+          .setTitle("Message Finalized Raid Members")
+          .addComponents(
+            new ActionRowBuilder<TextInputBuilder>().addComponents(
+              new TextInputBuilder()
+                .setCustomId("message")
+                .setLabel("Message for Group and Bench members")
+                .setPlaceholder(
+                  "Markdown and links such as https://youtube.com are supported.",
+                )
+                .setStyle(TextInputStyle.Paragraph)
+                .setMaxLength(4_000)
+                .setRequired(true),
+            ),
+          ),
+      );
+      return;
+    }
     if (subcommand === "bump") {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const channel = await guild.channels.fetch(signup.channelId);
@@ -3281,6 +3311,124 @@ export class RaidRosterService {
       return;
     }
     throw new Error("Unknown Zors signup administration command.");
+  }
+
+  private async sendRosterAnnouncement(
+    interaction: ModalSubmitInteraction,
+    raidId: string,
+    cycle: number,
+  ): Promise<void> {
+    const binding = interactionBinding(
+      interaction.guildId,
+      this.config,
+      this.rosterConfig,
+    );
+    if (!binding || !isRaidRosterBindingComplete(binding)) {
+      throw new Error("Raid signup administration is not enabled in this server.");
+    }
+    await this.authorize(interaction, binding);
+    const guild = interaction.guild;
+    if (!guild || !interaction.channelId) {
+      throw new Error("Roster messaging requires a guild.");
+    }
+    const context = signupAdminContextForChannel(
+      this.rosters.values(),
+      this.signupSheets.values(),
+      interaction.channelId,
+    );
+    if (
+      !context ||
+      context.signup.raidId !== raidId ||
+      context.signup.cycle !== cycle
+    ) {
+      throw new Error("This roster message form is stale.");
+    }
+    const { roster, signup } = context;
+    const recipientIds = [
+      ...new Set(
+        reconfirmableRosterAssignments(roster).map(
+          ({ memberId }) => memberId,
+        ),
+      ),
+    ];
+    if (recipientIds.length === 0) {
+      throw new Error(
+        "This roster has no finalized Group or Bench members to message.",
+      );
+    }
+    const messageText = interaction.fields
+      .getTextInputValue("message")
+      .trim();
+    if (!messageText) {
+      throw new Error("Enter a message for the roster.");
+    }
+    const announcementKey = `${raidId}:${cycle}`;
+    if (this.pendingRosterAnnouncements.has(announcementKey)) {
+      throw new Error(
+        "A roster message is already being delivered for this signup.",
+      );
+    }
+    this.pendingRosterAnnouncements.add(announcementKey);
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    try {
+      const sender = await guild.members.fetch(interaction.user.id);
+      const start = Math.floor(new Date(signup.startAt).getTime() / 1_000);
+      const end = Math.floor(new Date(signup.endAt).getTime() / 1_000);
+      const signupUrl = `https://discord.com/channels/${guild.id}/${signup.channelId}/${signup.messageId}`;
+      let sent = 0;
+      let failed = 0;
+      for (const memberId of recipientIds) {
+        try {
+          const recipient = await guild.client.users.fetch(memberId);
+          await sendLoggedDirectMessage(
+            guild,
+            this.directMessageLogChannelId(guild.id),
+            recipient,
+            "Raid team announcement",
+            {
+              embeds: [
+                new EmbedBuilder()
+                  .setTitle(`Raid Team Message — ${roster.name}`)
+                  .setColor(0x5865f2)
+                  .setDescription(messageText)
+                  .addFields(
+                    {
+                      name: "Raid Date and Time",
+                      value: `<t:${start}:F> – <t:${end}:t>`,
+                    },
+                    {
+                      name: "Signup Sheet",
+                      value: `[Open the signup sheet](${signupUrl})`,
+                    },
+                  )
+                  .setFooter({
+                    text: `Sent by ${sender.displayName} • Signup cycle ${cycle}`,
+                  })
+                  .setTimestamp(),
+              ],
+              allowedMentions: { parse: [] },
+            },
+          );
+          sent += 1;
+        } catch (error) {
+          failed += 1;
+          console.error(
+            `Could not deliver raid team announcement for raid ${raidId} cycle ${cycle} to ${memberId}.`,
+            error,
+          );
+        }
+      }
+      console.info(
+        `Raid team announcement for raid ${raidId} cycle ${cycle} by ${interaction.user.id}: ${sent} sent, ${failed} failed.`,
+      );
+      await interaction.editReply(
+        failed === 0
+          ? `Sent the roster message to ${sent} finalized Group and Bench member(s).`
+          : `Sent the roster message to ${sent} member(s); ${failed} delivery attempt(s) failed. Review the Marshal-only bot-message-log for details.`,
+      );
+    } finally {
+      this.pendingRosterAnnouncements.delete(announcementKey);
+    }
   }
 
   public async handleAutocomplete(
@@ -6819,6 +6967,14 @@ export class RaidRosterService {
         parts[3] ?? "",
         Number(parts[4]),
         parts[5] ?? "",
+      );
+      return true;
+    }
+    if (parts[1] === "raid-message" && interaction.isModalSubmit()) {
+      await this.sendRosterAnnouncement(
+        interaction,
+        parts[2] ?? "",
+        Number(parts[3]),
       );
       return true;
     }

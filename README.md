@@ -220,7 +220,8 @@ Regular members see only **Request a Spot** on an open signup sheet. Authorized
 Officers, Marshals, Administrators, and the owner manage its lifecycle
 contextually from either the roster post or the bound team channel containing
 that roster's active sheet with `/zors-signup-admin close`, `reopen`,
-`restart-week`, `restart-custom`, `clear`, `bump`, or `resend-attendance`.
+`restart-week`, `restart-custom`, `clear`, `bump`, `resend-attendance`, or
+`message-roster`.
 Bump posts the replacement
 first, persists its new durable message link, and only then deletes the old
 sheet without changing its cycle, requests, attendance, or status. Close preserves current requests
@@ -235,6 +236,14 @@ cycle and clears its requests, but permanently clears that sheet and removes
 all restart controls. A new sheet can then be created from the roster post.
 Restart and Clear refuse while a request is staged in a roster Draft, requiring
 staff to Finalize or Revert first.
+
+`/zors-signup-admin message-roster` opens a private 4,000-character message
+form in the contextual roster post or signup team channel. Officers, Marshals,
+Administrators, and the owner can send Markdown and clickable external links
+through Zors to every member in the finalized Group and Bench assignments;
+Overflow is excluded. The command invocation is recorded in
+`📜zors-command-log`, and every successful or failed DM delivery is recorded in
+the Marshal-only `📜bot-message-log` without copying the custom message body.
 Startup reconstruction recreates a missing active signup message before
 refreshing attendance controls.
 Resend Attendance disables older unresolved DM controls and sends one fresh

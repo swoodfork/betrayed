@@ -13,6 +13,7 @@ export type DirectMessageType =
   | "Roster assignment update"
   | "Roster removal"
   | "Raid attendance confirmation"
+  | "Raid team announcement"
   | "Signup request not approved";
 
 export function directMessageAuditText(

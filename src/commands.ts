@@ -469,6 +469,11 @@ export const zorsSignupAdminCommand = new SlashCommandBuilder()
       .setDescription("Resend prompts to members who have not responded"),
   )
   .addSubcommand((command) =>
+    command
+      .setName("message-roster")
+      .setDescription("Send a custom DM to finalized Group and Bench members"),
+  )
+  .addSubcommand((command) =>
     command.setName("help").setDescription("Explain signup administration"),
   );
 
